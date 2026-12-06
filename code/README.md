@@ -75,8 +75,8 @@ for u in 2 4 6; do .venv/Scripts/python src/finetune_clip.py --split id --unfree
 # 14. Within-card printing premiums for the report's Table 1 (excludes both test splits; ~5 s) ->
 #     results/v2/printing_premiums.csv
 .venv/Scripts/python src/printing_premiums.py
-# Error analysis (docs/research/error_analysis.md): results/v2/error_sample.csv was drawn by hand in pandas from
-# dev_predictions.csv (rows off by >2x, 50 ID + 12 temporal, random_state=467) and labelled manually; no script.
+# Error analysis (docs/research/error_analysis.md): results/v2/error_sample.csv was drawn in pandas from
+# dev_predictions.csv (rows off by >2x, 50 ID + 12 temporal, random_state=467) and labelled by an AI assistant; no script.
 
 # Price calculator (results/v2/models/best.pkl, the final XGBoost trained on split_id train; rewritten by step 9;
 # --card-id reads data/raw/ if present, else printings.csv; ~5 s)
