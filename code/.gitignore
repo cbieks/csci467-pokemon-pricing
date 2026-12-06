@@ -2,3 +2,6 @@
 __pycache__/
 # 96 MB of cached API responses; regenerate with src/fetch_data.py.
 data/raw/
+
+# ~1 GB of card art; regenerate with src/fetch_images.py.
+data/images/
