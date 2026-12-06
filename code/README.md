@@ -72,6 +72,9 @@ for u in 2 4 6; do .venv/Scripts/python src/finetune_clip.py --split id --unfree
 #     report/figures/{ablations,ood_tier_rmse,shap_groups,card_grid}.pdf + results/v2/card_grid_cards.csv;
 #     --png DIR writes previews
 .venv/Scripts/python src/make_figures.py
+# 14. Within-card printing premiums for the report's Table 1 (excludes both test splits; ~5 s) ->
+#     results/v2/printing_premiums.csv
+.venv/Scripts/python src/printing_premiums.py
 # Error analysis (docs/research/error_analysis.md): results/v2/error_sample.csv was drawn by hand in pandas from
 # dev_predictions.csv (rows off by >2x, 50 ID + 12 temporal, random_state=467) and labelled manually; no script.
 

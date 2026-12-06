@@ -36,178 +36,268 @@
 \vskip 0.3in
 ]
 
-% The abstract is only needed for the final report.
-%\begin{abstract}
-%\end{abstract}
+\begin{abstract}
+I predict the TCGplayer market price of English Pok\'emon cards from what is printed on them: rarity, printing, era, the depicted species' fan popularity, and the artwork. I rebuilt the data as 32{,}454 (card, printing) pairs with an 11-tier rarity taxonomy. The final model, XGBoost on tabular features without set or illustrator target encodings, reaches a $\log_{10}$-RMSE of 0.261 [0.246, 0.277] on name-grouped test cards and 0.162 [0.149, 0.173] on five sets released after the training cutoff, beating a rarity$\times$era lookup (0.372 and 0.207) in both settings. This reverses the midterm, where the lookup beat XGBoost on new sets; I trace that failure mainly to the target encodings, which have no history for a new set. CLIP image features, whether frozen or from a fine-tuned model, gave no reliable benefit over the tabular model on dev. In 2 of 10 dev errors checked against sales records, the label itself is partly to blame.
+\end{abstract}
 
 \section{Introduction}
+\label{sec:intro}
 
-Pok\'emon trading cards are one of the largest collectibles markets in the world, yet a newly released card's price is set only after weeks of noisy trading. Collectors, sellers, and players must guess what a card is ``worth'' before sales history exists, and experienced collectors do so from what is printed on the card: its rarity, which Pok\'emon it shows, whether it is a full-art or special illustration, the set's age, and the artwork. This project builds a machine learning system that makes the same judgment automatically.
+Pok\'emon card prices span almost six orders of magnitude. Most cards are cheap, while rare and holofoil cards dominate sales revenue \citep{heck2026sales}. The premium comes from rarity \citep{hughes2022rarity}, from popularity that game strength does not explain \citep{gergaud2021superstar}, and from artwork, none of which maps cleanly to a single label. A new set is the hardest case: its cards must be valued before any trading history exists.
 
-\textbf{Task.} Given a single English Pok\'emon TCG card, predict its current TCGplayer near-mint market price. Because prices span almost six orders of magnitude (\$0.02 to \$9{,}200 in my data), the model regresses $\log_{10}$(price), and predictions are converted back to dollars for reporting. The \textbf{input} is the card's structured metadata (rarity, card category and subtype, the Pok\'emon depicted, HP, set, set release date, card number relative to the printed set size, illustrator, and how often the same card name has been printed) and, for the final report, the card's front image. The \textbf{output} is a single real number, the predicted $\log_{10}$ price. The task is restricted to pricing a card \emph{from what is printed on it}, without its own price history, which matches the hardest real case: valuing a brand-new set before trading settles. Graded prices, card condition, and non-English cards are out of scope.
+\textbf{Task.} The input is one (card, printing) pair, such as the reverse-holofoil printing of a card, described by its printed attributes (rarity, set, era, type, attacks, legality), its image, and an external popularity score for the depicted species. The output is the predicted $\log_{10}$ TCGplayer market price of that printing. No price history of the card itself is used; graded cards, card condition and non-English cards are out of scope.
 
-\textbf{Changes since the proposal.} I did not receive written feedback on the proposal, so the task is unchanged. Three implementation details changed. (1) The Pok\'emon TCG API \citep{pokemontcgapi} returned intermittent HTTP 502 errors when I took the price snapshot, so I switched to TCGdex, the proposal's backup source, which serves metadata and TCGplayer prices under one card ID. (2) The snapshot was taken on November 2, 2026 rather than in October. (3) The external popularity score is deferred to the final report; the midterm model uses a hand-defined ``chase species'' indicator instead.
-
-\textbf{Progress.} I built the full data pipeline (19{,}080 priced cards), both rule-based baselines, Ridge regression, and the planned midterm method, gradient-boosted trees. On the in-distribution test set, XGBoost reduces log-RMSE from 0.422 (best baseline) to 0.325, and 76\% of its predictions are within a factor of two of the true price. On the held-out split of newly released sets, however, the simple rarity$\times$era median still has the lowest error, and diagnosing why is a main finding of this report.
-
-\section{Related Work}
-
-Most prior card-price work targets \emph{Magic: The Gathering} and relies on price history. \citet{pawlicki2014mtg}, a Stanford CS229 project, classify whether a card's price will rise in the next week from recent prices, sales volume, and tournament usage with logistic regression and SVMs. \citet{perkhounkov2015financial} regress future prices with support vector regression and find past prices far more predictive than card attributes; they also note that near-constant ``bulk'' cards inflate $R^2$, which is why I report error per rarity. Neither approach applies to a new card with no history.
-
-Pok\'emon projects are mostly tabular; for example, one course project \citep{cse151a_pokemon} predicts rarity from attributes and prices with random forests and a small neural network. None that I found use the artwork, even though collectors pay a large premium for full-art and alternate-art printings.
-
-Multimodal image-plus-tabular models have improved price prediction for products such as cellphones \citep{zehtab2020multimodal}. Most relevant, \citet{mei2025art} predict fine-art auction prices with hedonic regression, XGBoost, and ResNet-50/ViT image features, and find that images add little when an artwork has prior sales but help substantially when it has \emph{none}. This suggests card images should matter most on my split of the newest cards. My methods build on XGBoost \citep{chen2016xgboost} and, for the final report, CLIP image embeddings \citep{radford2021clip}.
-
-\section{Dataset and Evaluation}
-
-\textbf{Collection.} I wrote a script that downloads every English set and card from the TCGdex REST API \citep{tcgdex} and caches each JSON response to disk, so the snapshot (all prices stamped November 2, 2026) is fixed and reproducible. I excluded TCG Pocket sets, which belong to a separate digital game with no TCGplayer market. This left 21{,}256 cards released between January 1999 and July 2026.
-
-\textbf{Target construction.} Following the proposal, the target is the TCGplayer \emph{market price} of a card's primary printing: the normal printing if one is priced, otherwise holofoil. Wizards-era sets are priced by edition instead, so for them the ``unlimited'' printing is used before 1st Edition, and reverse holofoil is used only when nothing else is priced. Dropping the 2{,}176 cards with no market price leaves \textbf{19{,}080 examples} from 176 sets (11{,}943 normal, 6{,}275 holofoil, 829 unlimited, 33 reverse holo). The distribution is heavy-tailed (Figure~\ref{fig:hist}): the median card is \$0.73 and 28.8\% sell for \$0.25 or less, but 791 cards are worth over \$100 and 35 over \$1{,}000. The data contains 15{,}998 Pok\'emon, 2{,}584 Trainer, and 498 Energy cards across 4{,}086 distinct names, 381 illustrators, and 26 rarity labels (Table~\ref{tab:rarity}); 356 cards, mostly from trainer kits and McDonald's sets, have no rarity label. The labels are not fully consistent: ``Holo Rare'' and ``Rare Holo'' both appear, and ``Ultra Rare'' covers ordinary V/GX cards as well as their much rarer full-art and alternate-art versions.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{figures/price_hist.pdf}
-\vspace{-0.25in}
-\caption{TCGplayer market price of the 19{,}080 priced cards (log scale).}
-\label{fig:hist}
-\end{figure}
-
-\begin{table}[t]
-\caption{Cards per rarity label, over all priced cards and in the new-sets (OOD) test split. ``Other'' groups the 15 rarest labels and the 356 unlabeled cards.}
-\label{tab:rarity}
-\vskip 0.05in
-\centering
-\small
-\begin{tabular}{lrr}
-\toprule
-Rarity & All & OOD test \\
-\midrule
-Common & 5{,}467 & 246 \\
-Uncommon & 4{,}728 & 176 \\
-Rare & 3{,}545 & 69 \\
-Ultra Rare & 1{,}360 & 92 \\
-Holo Rare & 610 & 0 \\
-Promo & 577 & 0 \\
-Secret Rare & 571 & 0 \\
-Illustration rare & 493 & 79 \\
-Double rare & 317 & 78 \\
-Holo Rare V & 230 & 0 \\
-Special illustration rare & 222 & 45 \\
-Other & 960 & 6 \\
-\midrule
-Total & 19{,}080 & 791 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\textbf{Splits.} As planned, I use two evaluation settings:
+In the midterm, XGBoost on card metadata for 19{,}080 cards beat the best rule-based baseline in distribution (0.325 vs.\ 0.422), but on the five newest sets the rarity$\times$era median won (0.239 vs.\ 0.312), because XGBoost overpredicted them by $+0.19$ in log space. The midterm also priced one printing per card, used a hand-made ``chase species'' flag instead of popularity data, and had not tested the artwork. The final model beats the lookup on new sets as well: on the midterm-comparable subset of the new-set test it scores 0.182, against 0.312 for the midterm XGBoost and 0.239 for the lookup. The gain is consistent in direction (4 of 5 sets), but its size is uncertain. My contributions are:
 \begin{itemize}
-    \item \textbf{In-distribution (ID):} an 80/10/10 split \emph{grouped by card name}, so that reprints of the same card (e.g., the many ``Pikachu'' printings) never appear in both train and test. This yields 15{,}285 train, 1{,}788 dev, and 2{,}007 test cards (3{,}268 / 409 / 409 names). All hyperparameters are chosen on dev.
-    \item \textbf{Out-of-distribution (OOD):} every set released in the 12 months before the snapshot (after November 2, 2025) is held out as a test set: 791 cards from five sets, all in the new \emph{Mega Evolution} series. Models are retrained on the 18{,}289 older cards with the hyperparameters chosen on the ID dev set. Only one Mega Evolution set (188 cards) falls before the cutoff and is seen in training.
+\setlength{\itemsep}{1pt}
+\item A per-printing dataset (32{,}454 rows) with a cross-era rarity taxonomy, an external species-popularity score, and CLIP image features.
+\item A diagnosis of the midterm's new-set failure: adding the set and illustrator target encodings back costs $+0.151$ [$+0.120$, $+0.177$] log-RMSE on a temporal dev split. Without them, the mean overprediction on the new-set test falls to $+0.023$, against $+0.128$ for XGBoost on the midterm features.
+\item A leakage-audited evaluation (159 automated tests), group ablations, three split designs, MLP and fine-tuned CLIP comparisons, and a single test run of a model chosen by a rule fixed in advance and applied to dev results only.
+\item A second manual error analysis, with ten errors checked against market sales data.
 \end{itemize}
 
-\textbf{Metrics.} The primary metric is RMSE on $\log_{10}$(price), which measures error in orders of magnitude, so a \$1 vs.\ \$2 mistake counts the same as \$100 vs.\ \$200. I also report MAE in dollars (what a seller loses), Spearman rank correlation (whether the model finds a set's chase cards), the fraction of predictions within a factor of two (``within $2\times$''), and log-RMSE per rarity so that cheap commons cannot hide poor performance on valuable cards.
+\section{Related Work}
+\label{sec:related}
 
-\section{Methods}
+\textbf{Collectible-card prices.} \citet{hughes2022rarity} shows that \emph{Magic: The Gathering} cards designated rare sell above functionally equivalent substitutes. \citet{gergaud2021superstar} find a convex link between Pok\'emon cards' game stats and price, plus ``superstar'' cards whose weak stats still command high prices. Both are hedonic studies that identify effects; I predict prices for sets released after the training data. Their findings shaped my features: rarity and printing, a playability group, and species popularity for their ``superstars.'' \citet{heck2026sales} sold 300 Pok\'emon cards on eBay over a year and found heavily skewed prices, which supports my log-price target. The closest task to mine is \citet{wood2024neural}, who train a CNN on card images and text using proprietary auction data. Their paper is in a low-tier venue and its authors work for a grading company, so I treat it only as evidence that the task has been tried; my data are public TCGplayer prices for ungraded cards, frozen to a snapshot. The \emph{Magic} references \citep{pawlicki2014mtg,perkhounkov2015financial} forecast from price history, which a new card lacks. A course project \citep{cse151a_pokemon} predicts one price per card with random forests; I add per-printing rows, a cross-era rarity taxonomy, and evaluation on sets released after training.
 
-All methods map a card to a predicted $\log_{10}$ price $\hat{y}$; the reported dollar prediction is $10^{\hat{y}}$.
+\textbf{Images plus structured features.} Image-plus-tabular models have improved product price prediction \citep{zehtab2020multimodal}. \citet{law2019lookaround} add street-view and aerial image features to hedonic house-price models and test on held-out boroughs: like mine, a strong tabular core, images for hard-to-measure appeal, and evaluation on unseen groups. They train a CNN end to end; I use frozen CLIP \citep{radford2021clip} embeddings in XGBoost and MLPs, and fine-tune one CLIP model. \citet{tang2024bag} find that no single multimodal fusion strategy wins everywhere, so I tried the cheapest feature-level options. \citet{mei2025art} found that images help most for artworks with no sales history, so I expected the art to matter most on new sets. Unlike \citet{mei2025art} and \citet{law2019lookaround}, I found no reliable gain from images once structured rarity was present, possibly because the rarity labels already encode most of the visual variation that buyers pay for.
 
-\textbf{Baseline 1: rarity median.} Group the training cards by rarity label and predict the median training log price of the card's rarity (the global median for unseen labels). There are no hyperparameters.
+\textbf{Trees vs.\ neural networks.} \citet{grinsztajn2022tree} show that tree ensembles beat deep networks on medium-sized tabular data, partly because networks are hurt by uninformative features. My final model, XGBoost \citep{chen2016xgboost}, leads the MLPs on dev and ID test and ties the residual fusion MLP on OOD test: consistent with their result, not strong confirmation of it.
 
-\textbf{Baseline 2: rarity$\times$era median.} The same lookup keyed on the pair (rarity, series), where the series (e.g., Base, EX, Sun \& Moon, Scarlet \& Violet; 19 in total) serves as the era. It backs off to the rarity median when a pair is unseen. This captures that the same rarity label is worth very different amounts in 2000 and 2025.
+\section{Dataset and Evaluation}
+\label{sec:data}
 
-\textbf{Features.} For the learned models, each card becomes a feature vector built from its metadata.
-\emph{(i) Categorical,} one-hot encoded with levels from the training set: rarity, category (Pok\'emon/Trainer/Energy), suffix (ex, V, VMAX, GX, TAG TEAM-GX, \ldots), evolution stage, series, trainer type, and energy type.
-\emph{(ii) Numeric:} card age in years at the snapshot; HP (0 for non-Pok\'emon) with a has-HP indicator; card number divided by the printed set size; a secret-rare indicator (number above the printed set size); and $\log(1+r)$, where the reprint count $r$ is the number of cards sharing the name.
-This gives 86 features for Ridge.
+The raw data is unchanged from the midterm: every English set and card from TCGdex \citep{tcgdex}, cached with all prices stamped November 2, 2026, TCG Pocket excluded. The target is still the TCGplayer market price in $\log_{10}$ dollars. Everything built on top of that snapshot has changed.
 
-\textbf{Method 1: Ridge regression.} Least squares with an $L_2$ penalty, $\min_w \|Xw - y\|^2 + \alpha\|w\|^2$, on standardized features (means and variances from the training set). The only hyperparameter, $\alpha$, was swept over $\{10^{-2}, 10^{-1}, \ldots, 10^{4}\}$ on dev.
-
-\textbf{Method 2: gradient-boosted trees.} XGBoost \citep{chen2016xgboost} with squared-error loss on the Ridge features plus 16 more: the Pok\'emon's primary energy type (one-hot), its National Pok\'edex number, a \emph{chase species} indicator (Charizard, Pikachu, Eevee and its eight evolutions, Mew, Mewtwo, Lugia, Rayquaza, Gengar), and target-encoded illustrator and set. The target encoding replaces a category with its smoothed mean training log price, $(\sum_i y_i + m\bar{y})/(n + m)$ with $m=10$. To avoid leakage, training rows receive out-of-fold encodings from 5-fold cross-fitting, so a card's own price never enters its own feature. Trees can represent interactions such as ``Special Illustration Rare \emph{and} a chase species'' that the additive Ridge model cannot. I grid-searched tree depth $\in\{3,4,6,8\}$, learning rate $\in\{0.03, 0.1\}$, and number of trees $\in\{200, 500, 1000\}$ on dev, with row and column subsampling fixed at 0.8. To separate the effect of the model class from the effect of the extra features, I also trained XGBoost on only the 86 Ridge features.
-
-\section{Experiments}
-
-\textbf{Hyperparameter selection.} For Ridge, dev RMSE is flat at 0.453 for every $\alpha \le 10$ and rises to 0.461 at $\alpha=10^3$ and 0.531 at $\alpha=10^4$. With 15{,}285 examples and 86 features the model is not overfitting (train RMSE 0.444), so I use $\alpha=0.01$. Table~\ref{tab:xgbgrid} shows the XGBoost grid. Shallow trees with a small learning rate are still improving at 1{,}000 trees, while depth-8 trees at learning rate 0.1 get worse on dev after 200 trees. I selected depth 4, learning rate 0.1, and 1{,}000 trees (dev RMSE 0.304, train 0.202). The four best configurations are within 0.003 of each other.
+\textbf{One row per printing.} The midterm priced only one ``primary'' printing per card, but most cards are also sold as reverse holofoil, holofoil, or 1st Edition, at different prices. The dataset now has one row per priced (card, printing) pair: \textbf{32{,}454 rows} over the same 19{,}080 cards and 176 sets (12{,}435 reverse holo, 11{,}943 normal, 6{,}429 holofoil, 1{,}647 Wizards-era edition printings). The primary-printing rows reproduce the midterm dataset exactly, so I also report that subset. Comparing two printings of the \emph{same} card holds rarity and art fixed (Table~\ref{tab:data-premiums}): the median reverse-holo premium ranges from $1.75\times$ in Scarlet \& Violet to $14\times$ in the 2003--07 ex era and $81\times$ in Legendary Collection, so a global multiplier per printing would not work.
 
 \begin{table}[t]
-\caption{XGBoost dev log-RMSE over the hyperparameter grid. Bold marks the selected configuration.}
-\label{tab:xgbgrid}
+\caption{Within-card printing premiums: the median over cards of the price ratio between two printings of the same card, with a 95\% bootstrap CI (2{,}000 resamples of cards). Only cards outside both test splits are used. Selected eras; all eras are in \texttt{printing\_premiums.csv}.}
+\label{tab:data-premiums}
 \vskip 0.05in
 \centering
 \small
-\begin{tabular}{ccccc}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrl}
 \toprule
-& & \multicolumn{3}{c}{Number of trees} \\
-Depth & LR & 200 & 500 & 1000 \\
+Premium / base & Era & Cards & Ratio [95\% CI] \\
 \midrule
-3 & 0.03 & 0.398 & 0.369 & 0.343 \\
-3 & 0.10 & 0.359 & 0.328 & 0.313 \\
-4 & 0.03 & 0.375 & 0.347 & 0.323 \\
-4 & 0.10 & 0.335 & 0.312 & \textbf{0.304} \\
-6 & 0.03 & 0.337 & 0.317 & 0.307 \\
-6 & 0.10 & 0.316 & 0.306 & 0.309 \\
-8 & 0.03 & 0.321 & 0.310 & 0.307 \\
-8 & 0.10 & 0.310 & 0.311 & 0.314 \\
+Rev.\ holo / normal & all & 9{,}451 & 2.63 [2.58, 2.67] \\
+ & Scarlet \& Violet & 1{,}659 & 1.75 [1.72, 1.79] \\
+ & ex (2003--07) & 1{,}032 & 14.2 [13.3, 15.6] \\
+ & Legendary Coll. & 81 & 81.1 [51.9, 97.3] \\
+1st Ed.\ / Unlimited & all & 589 & 2.86 [2.74, 3.00] \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\begin{table*}[t]
-\caption{Test results. RMSE is on $\log_{10}$(price), so 0.30 corresponds to a typical error of about $2\times$; MAE is in dollars; $\rho$ is Spearman rank correlation; ``$<2\times$'' is the fraction of predictions within a factor of two. In-distribution test: 2{,}007 cards; new-sets (OOD) test: 791 cards from sets released in the last 12 months. Bold marks the best value in each column.}
-\label{tab:results}
-\vskip 0.05in
+\textbf{Rarity as structure.} The midterm one-hot encoded 26 inconsistent rarity labels. I now map each label to a canonical name (merging ``Holo Rare'' and ``Rare Holo''), an ordinal tier from 0 to 10 ordered by pull rarity, eight rule-based flags (foil, full art, special illustration, secret, shiny, gold/hyper, ACE SPEC, promo), and a 17-value mechanic family (ex, EX, GX, V, VMAX, \ldots). The rules are era-specific: in Sun \& Moon and XY, where ``Ultra Rare'' covers regular and full-art GX/EX cards, the full-art flag comes from the collector number.
+
+\textbf{Popularity and images.} The hand-picked ``chase species'' flag is now supplemented by each species' win rate in a 2025 pairwise fan poll with about 1.6M votes over all 1{,}025 species,\footnote{\url{https://thomasgamedocs.com/pokemon/}; raw copies of both sources are committed.} and for Generations 1--7 by vote counts from a 2019 r/pokemon favorite-Pok\'emon survey.\footnote{\url{https://github.com/arturomoncadatorres/favorite-pokemon}} The poll covers every Pok\'emon card, including the new sets; Trainer and Energy cards get a missing-value indicator. The votes were cast after many famous cards were printed, so the score may partly reflect card prices, and I treat it only as an association. 18{,}184 cards (31{,}428 printings) have an image, downloaded on December 5, 2026; artwork does not change, so the later download is safe.
+
+\textbf{Leakage bans.} No feature may come from Cardmarket or any TCGplayer field other than the target; the build fails if a price-like column appears. A leakage review removed a per-card count of priced printings and replaced the midterm's reprint count, which counted reprints in \emph{later} sets, with an as-of count (only the midterm-feature XGBoost keeps the old count, so it reproduces the midterm).
+
+\textbf{Splits.} All three splits keep every printing of a card on the same side; the two date-based splits also keep every set whole.
+\begin{itemize}
+\setlength{\itemsep}{1pt}
+\item \textbf{\texttt{split\_id}} reuses the midterm's name-grouped 80/10/10 assignment: 25{,}994 / 3{,}033 / 3{,}427 printings. Three names spelled two ways in TCGdex (e.g.\ Moo-Moo Milk / Moomoo Milk) cross train and dev (15 dev rows, 0.5\%); I kept them so the midterm split reproduces, group out-of-fold encodings by a normalized name key, and pin the affected names with a test.
+\item \textbf{\texttt{split\_ood}}: the \emph{OOD test} is the 5 sets released after November 2, 2025 (1{,}142 printings; its 791 primary printings are the midterm's OOD test). The model trains on the other 31{,}312 printings.
+\item \textbf{\texttt{split\_time}} (new): train on sets released before November 2, 2024 (29{,}056 printings); the 7 sets from the following year are \emph{temporal dev} (2{,}256). The midterm tuned the OOD model on ID dev, which hid its cold-start problem; every OOD choice is now made on temporal dev.
+\end{itemize}
+
+\textbf{Metrics.} The primary metric is RMSE of $\log_{10}$ price, over all printings and the primary subset. I also report Spearman correlation, the fraction within $2\times$, and \emph{mean signed error} (bias), which is new: the midterm's OOD failure was a $+0.19$ bias that RMSE does not show. Test CIs are 95\% cluster bootstraps (2{,}000 resamples) over card names for ID test (409 names) and over sets for OOD test, where 5 sets make them coarse. The final model's difference from the lookup gets a paired CI on the same resamples.
+
+\textbf{Protocol.} I fixed the selection rule in advance and applied it to dev results only: pick the model with the lowest mean of ID-dev and temporal-dev log-RMSE, and if two models are within 0.002, pick the simpler one. ID test uses settings chosen on ID dev, and OOD test uses settings chosen on temporal dev. Both test sets were scored once, in a single run of all methods, and nothing was changed afterward. A 159-test suite checks split leakage, banned price columns, out-of-fold encodings, determinism, small-batch overfitting and the midterm numbers.
+
+\section{Methods}
+\label{sec:methods}
+
+Every method maps a printing to a predicted $\log_{10}$ price; settings chosen on ID dev are refit on \texttt{split\_id} train, and those chosen on temporal dev on \texttt{split\_ood} train. Each change targets one of three midterm limitations: (L1) XGBoost overpredicted new sets, (L2) it never saw the card art, and (L3) a binary chase flag was its only measure of popularity. My refinement of the midterm XGBoost is not a hyperparameter change but a per-printing target, a rarity taxonomy, popularity features, and the removal of set and illustrator encodings, selected on a temporal dev split that mimics pricing a new set (L1, L3). My new methods, fusion MLPs and an end-to-end fine-tuned CLIP, test L2.
+
+\textbf{Baselines.} Both lookups now key on the canonical rarity label. The \emph{rarity median} is otherwise the midterm method. The \emph{rarity$\times$era median} keys on (rarity, series, printing) and backs off to (rarity, printing) and then to rarity. Training rows get out-of-fold baseline values from five name-grouped folds, so residual models never see a row's own (or a reprint's) price through the baseline.
+
+\textbf{Features.} The tabular features form nine groups: rarity label; rarity structure (tier, mechanic family, flags); printing; era (series and card age, clipped to the training range); card basics; product type; playability (legality, attacks, damage, retreat); species (Pok\'edex number, chase flag, out-of-fold species target encoding); and \emph{popularity} (L3): the fan-poll win rate and the 2019 survey score. The midterm's set and illustrator target encodings form a tenth group, kept or dropped on dev. A set released after the training data has no price history, so its encoding falls back to the prior, which the trees read as an ``average'' set (L1). Both dev splits dropped the group.
+
+\textbf{Ridge and XGBoost.} Ridge uses the selected tabular features. XGBoost \citep{chen2016xgboost} comes in four variants: (i) \emph{midterm features} plus the printing one-hot, a midterm-equivalent model on the new data; (ii) \emph{full tabular}; (iii) \emph{residual}, which passes the baseline as \texttt{base\_margin} so the trees model only the deviation from the lookup, the fix I proposed at the midterm (L1); and (iv) \emph{residual + image}, which adds the frozen CLIP features. Each early-stops on dev (at most 3{,}000 rounds), and that tree count is fixed for the test fit.
+
+\textbf{Frozen CLIP features (L2).} I embed every card image with CLIP ViT-B/32 \citep{radford2021clip}, using open\_clip \citep{ilharco2021openclip} weights trained on LAION-2B \citep{schuhmann2022laion}. The image features are the 512-d embedding (PCA-reduced for the trees), cosine scores against seven zero-shot prompts (full art, alt art, standard frame, gold, rainbow, holo, trainer with a person), and a \texttt{has\_image} indicator; cards without an image get zero embeddings.
+
+\textbf{Fusion MLPs.} Following image-plus-tabular price models \citep{law2019lookaround,tang2024bag}, the fusion MLP concatenates the standardized tabular features, the full 512-d CLIP embedding (not a few PCA components) and \texttt{has\_image}. Two ReLU layers (widths $h$ and $h/2$, dropout $p$) feed a linear output, trained with AdamW (batch 512, at most 60 epochs, early stopping on dev with patience 8); I average three seeds. I train a \emph{residual} version (target $y-$baseline), a \emph{direct} version (target $y$), and a \emph{tabular-only direct} version without the CLIP block; comparing the last two isolates the image contribution.
+
+\textbf{Fine-tuned CLIP.} I also fine-tune the same ViT-B/32 end to end, unfreezing the last $u$ transformer blocks. The head is a one-hidden-layer MLP over [image embedding $\Vert$ a learned 16-d printing embedding], and its target is the residual from the baseline, so it is \emph{not} an image-only model. Training uses AdamW (learning rate $10^{-5}$ for the backbone, $10^{-3}$ for the head), warmup then cosine decay, batch size 64, at most 6 epochs (patience 2), and mild random-crop augmentation. Cards without an image receive the baseline prediction.
+
+\textbf{Blend.} The blend predicts $w\cdot$XGBoost (full) $+ (1-w)\cdot$fine-tuned CLIP, with $w$ chosen on each dev split.
+
+\textbf{Feature-group ablations.} With XGBoost (full tabular) at its dev hyperparameters, I evaluate leave-one-group-out, add-one onto a core of rarity label, era and printing, and additions of the set/illustrator encodings, zero-shot scores, or CLIP-PCA ($k\in\{8,16,32\}$). In-distribution I use name-grouped 5-fold CV over \texttt{split\_id} train+dev with 3 seeds (15 cells); on the temporal split, train vs.\ temporal dev with 3 seeds. A change is adopted only if its dev improvement CI excludes 0 in one setting and it does not hurt the other beyond that setting's CI.
+
+\begin{table}[t]
 \centering
-\small
-\begin{tabular}{lcccccccc}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Dev search spaces and values chosen on ID and temporal dev. $d$: tree depth; $m$: min.\ child weight; $h$: MLP width; $p$: dropout; $u$: unfrozen blocks; TE: set/illustrator target encodings. The midterm-feature, full and residual XGBoost variants search the same $d\times m$ grid (learning rate 0.05, subsampling 0.8), which the full model also crosses with TE on/off; the image variant reuses the residual model's $d,m$ and searches only PCA $k$. The residual MLP searches $h\times p$ (4 points) plus two single changes at its best point (weight decay $10^{-2}$; learning rate $3{\times}10^{-4}$); the direct and tabular MLPs cross $h$, $p$, weight decay $\{10^{-4},10^{-3}\}$ and learning rate $\{10^{-3},3{\times}10^{-4}\}$ ($2^4=16$ points). MLP cells show only the chosen $h,p$; all choices are in \texttt{metrics\_dev.json}.}
+\label{tab:methods-grid}
+\begin{tabular}{@{}llcc@{}}
 \toprule
-& \multicolumn{4}{c}{In-distribution test} & \multicolumn{4}{c}{New sets (OOD) test} \\
-\cmidrule(lr){2-5}\cmidrule(lr){6-9}
-Method & RMSE $\downarrow$ & MAE $\downarrow$ & $\rho$ $\uparrow$ & $<2\times$ $\uparrow$ & RMSE $\downarrow$ & MAE $\downarrow$ & $\rho$ $\uparrow$ & $<2\times$ $\uparrow$ \\
+Method & Search space & ID & Temp. \\
 \midrule
-Rarity median & 0.732 & 15.86 & 0.601 & 42.4\% & 0.509 & 6.32 & 0.798 & 42.0\% \\
-Rarity$\times$era median & 0.422 & 13.44 & 0.911 & 67.5\% & \textbf{0.239} & \textbf{5.24} & 0.821 & \textbf{84.7\%} \\
-Ridge & 0.438 & 13.72 & 0.904 & 55.9\% & 0.352 & 5.60 & 0.797 & 66.9\% \\
-XGBoost (Ridge features only) & 0.343 & 10.60 & 0.929 & 71.4\% & -- & -- & -- & -- \\
-XGBoost & \textbf{0.325} & \textbf{10.11} & \textbf{0.943} & \textbf{76.2\%} & 0.312 & 6.45 & \textbf{0.877} & 71.9\% \\
+Baseline & min count $\{1,5,20\}$ & 1 & 1 \\
+Ridge & $\alpha\in\{10^{-1},\dots,10^{4}\}$ & 100 & 1000 \\
+XGB full & $d\{4,6,8\}\times m\{1,5\}\times$TE & 8, 1, off & 6, 5, off \\
+XGB res.+img & PCA $k\{16,32,64\}$ & 16 & 16 \\
+MLP res. & $h\{256,512\}\times p\{.1,.3\}$ + 2 & 512, .3 & 512, .3 \\
+MLP direct & $h\times p\times$wd$\times$lr & 512, .3 & 256, .3 \\
+MLP tab. & $h\times p\times$wd$\times$lr & 256, .1 & 512, .1 \\
+FT CLIP & $u\{2,4,6\}$ & 6 & 6 \\
+Blend & $w\{0,.1,\dots,1\}$ & 0.8 & 1.0 \\
 \bottomrule
 \end{tabular}
-\end{table*}
+\end{table}
+
+\section{Experiments}
+\label{sec:experiments}
+
+\textbf{Dev hyperparameter experiments.} Table~\ref{tab:methods-grid} lists every search. Without the set/illustrator encodings, XGBoost uses 320 trees on ID dev (0.268; the grid is flat at 0.268--0.276) and 872 on temporal dev (0.213). Ridge is flat on ID dev (0.354--0.355 for every $\alpha\le10^3$) but needs strong regularization on temporal dev: 0.498 at $\alpha=0.1$ against 0.353 at $\alpha=10^3$. Every MLP grid spans at most 0.034 RMSE. For fine-tuned CLIP, unfreezing 2/4/6 blocks gives 0.344/0.335/0.334 on ID dev and 0.333/0.320/0.319 on temporal dev, with best epoch 6 (ID) and 3 (temporal); the OOD model therefore trains for 3 epochs. The ID run peaked at the 6-epoch cap, so it may be undertrained.
+
+\textbf{Set and illustrator encodings explain most of the cold-start failure.} This is the largest choice in the grid: with the encodings, temporal-dev XGBoost scores 0.338--0.449 across the six tree settings; without them, 0.213--0.231. In the ablations, adding them back costs $+0.151$ [$+0.120$, $+0.177$] on temporal dev and lowers the within-$2\times$ rate by 0.358. In-distribution they are roughly neutral ($-0.004$ [$-0.005$, $-0.002$] in ID cross-validation; 0.275 vs.\ 0.268 on ID dev). The test run is consistent: the midterm-feature XGBoost keeps the encodings, overpredicts the OOD test by $+0.128$, and scores 0.267, worse than the lookup (Table~\ref{tab:experiments-main}), though it also lacks my newer feature groups.
+
+\textbf{Ablations.} Figure~\ref{fig:experiments-ablations} holds the dev-chosen XGBoost fixed and removes or adds feature groups. In ID cross-validation the largest losses come from removing printing ($+0.111$), era ($+0.047$) and popularity ($+0.021$). On temporal dev the losses are smaller, and these three groups plus rarity structure are the only ones whose intervals exclude 0. Printing's effect is partly mechanical, since it alone separates two printings of the same card. Adding popularity alone to the rarity + era + printing core closes 78\% (ID) and 60\% (temporal) of the gap between core and full. Frozen CLIP features never lower dev error ($+0.001$ to $+0.010$), and their temporal intervals include 0: no detectable benefit, not evidence that images hurt.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{figures/rarity_rmse.pdf}
-\vspace{-0.25in}
-\caption{In-distribution test log-RMSE for the ten most common rarity labels (``none'' = no rarity label).}
-\label{fig:rarity}
+\includegraphics[width=\columnwidth]{figures/ablations.pdf}
+\vspace{-0.15in}
+\caption{Feature-group ablations of the final XGBoost on dev: change in log$_{10}$-RMSE relative to the full feature set (``$-$'' removes a group, ``+'' adds one). Whiskers are 95\% CIs; a bar is filled when its interval excludes 0. ID intervals bootstrap 15 cross-validation cells and are a lower bound on uncertainty. Temporal intervals bootstrap over only 7 sets. The temporal axis is clipped: adding set/illustrator encodings costs $+0.151$.}
+\label{fig:experiments-ablations}
 \end{figure}
 
-\textbf{In-distribution results.} XGBoost is best on every in-distribution metric (Table~\ref{tab:results}): log-RMSE 0.325 against 0.422 for the best baseline, dollar MAE \$10.11 against \$13.44, and 76\% of predictions within $2\times$. Ridge is surprisingly no better than the rarity$\times$era lookup (0.438 vs.\ 0.422). The lookup table directly encodes the rarity--era \emph{interaction}, while Ridge can only add a rarity effect to an era effect. The gap is largest for Holo Rare (0.458 for Ridge vs.\ 0.270 for the lookup; Figure~\ref{fig:rarity}), a label used across many eras whose price level differs greatly between them. The ablation shows that most of XGBoost's gain comes from the model class: on the same 86 features, trees reach 0.343, and the extra features (target-encoded set and illustrator, chase flag, Pok\'edex number) bring it to 0.325. XGBoost improves on the lookup for every common rarity, most for Ultra Rare (0.526 $\to$ 0.336) and Secret Rare (0.550 $\to$ 0.318), high-value groups where the depicted Pok\'emon matters. Promos remain the hardest group for every method (0.503 for XGBoost).
+\begin{table*}[t]
+\caption{Dev and test log$_{10}$-RMSE for every method (all printings). Test CIs are 95\% cluster bootstraps over 409 card names (ID) and the 5 OOD sets (coarse). ``$<2\times$'': fraction within a factor of two; $\rho$: Spearman correlation; Bias: OOD mean signed error. ``OOD prim.'': primary printings only, comparable to the midterm (midterm XGBoost: 0.312). The final model (bold) was chosen on dev; learned models with overlapping test CIs are not ranked. $^\dagger$Scored on the rows that chose the blend weight, so optimistic.}
+\label{tab:experiments-main}
+\vskip 0.05in
+\centering
+\setlength{\tabcolsep}{3pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcc|ccc|ccccc}
+\toprule
+& \multicolumn{2}{c|}{Dev RMSE} & \multicolumn{3}{c|}{ID test (3{,}427 printings)} & \multicolumn{5}{c}{OOD test (5 sets, 1{,}142 printings)} \\
+Method & ID & Temp. & RMSE [95\% CI] & $<2\times$ & $\rho$ & RMSE [95\% CI] & $<2\times$ & $\rho$ & Bias & OOD prim. \\
+\midrule
+Rarity median & 0.828 & 0.555 & 0.844 [0.798, 0.887] & 39.7\% & 0.436 & 0.538 [0.518, 0.566] & 39.4\% & 0.645 & $+$0.406 & 0.587 \\
+Rarity$\times$era median (lookup) & 0.416 & 0.339 & 0.372 [0.345, 0.401] & 70.3\% & 0.927 & 0.207 [0.157, 0.240] & 89.1\% & 0.882 & 0.000 & 0.239 \\
+Ridge & 0.354 & 0.353 & 0.357 [0.341, 0.375] & 65.5\% & 0.935 & 0.326 [0.315, 0.335] & 65.3\% & 0.855 & $+$0.011 & 0.357 \\
+XGBoost (midterm feats.) & 0.290 & 0.303 & 0.294 [0.269, 0.324] & 77.4\% & 0.952 & 0.267 [0.250, 0.289] & 76.7\% & 0.888 & $+$0.128 & 0.265 \\
+\textbf{XGBoost (full tabular)} & 0.268 & 0.213 & 0.261 [0.246, 0.277] & 81.8\% & 0.961 & 0.162 [0.149, 0.173] & 92.8\% & 0.913 & $+$0.023 & 0.182 \\
+Residual XGBoost & 0.284 & 0.315 & 0.263 [0.247, 0.280] & 82.0\% & 0.961 & 0.170 [0.147, 0.185] & 93.0\% & 0.905 & $+$0.028 & 0.191 \\
+Residual XGBoost + image & 0.287 & 0.320 & 0.262 [0.247, 0.279] & 81.9\% & 0.959 & 0.174 [0.149, 0.191] & 92.1\% & 0.896 & $+$0.029 & 0.197 \\
+Fusion MLP (residual) & 0.290 & 0.310 & 0.283 [0.264, 0.303] & 78.7\% & 0.954 & 0.166 [0.142, 0.184] & 92.5\% & 0.899 & $+$0.017 & 0.189 \\
+Fusion MLP (direct) & 0.282 & 0.265 & 0.282 [0.266, 0.300] & 78.3\% & 0.954 & 0.214 [0.211, 0.220] & 86.3\% & 0.886 & $+$0.087 & 0.233 \\
+Tabular MLP (direct) & 0.289 & 0.265 & 0.281 [0.264, 0.299] & 79.3\% & 0.955 & 0.207 [0.189, 0.227] & 87.1\% & 0.904 & $+$0.094 & 0.226 \\
+Fine-tuned CLIP (residual) & 0.334 & 0.319 & 0.319 [0.298, 0.343] & 74.3\% & 0.942 & 0.177 [0.156, 0.191] & 91.9\% & 0.910 & $+$0.008 & 0.202 \\
+Blend (XGB + fine-tuned) & 0.265$^\dagger$ & 0.213$^\dagger$ & 0.258 [0.242, 0.274] & 82.6\% & 0.963 & \multicolumn{5}{c}{identical to final model ($w=1.0$)} \\
+\bottomrule
+\end{tabular}}
+\end{table*}
 
-\textbf{Out-of-distribution results.} On the new sets the ranking flips: the rarity$\times$era median has the lowest log-RMSE (0.239) and dollar MAE, while XGBoost (0.312) is still best at \emph{ranking} cards (Spearman 0.877 vs.\ 0.821). XGBoost systematically \emph{overpredicts} the new sets, with a mean signed error of $+0.19$ (about $1.5\times$), against $+0.01$ for the baseline. Two causes are visible in the data. First, every OOD card is 0.3 to 1.0 years old, younger than any training card (minimum 1.1 years). Trees cannot extrapolate, so these cards receive the predictions learned for the youngest training cards, whose prices already carry a premium that very new cards have not yet built up (the OOD median price is \$0.20, against \$0.77 in training). Second, the baseline keys directly on the one Mega Evolution set seen in training, while XGBoost has only a single one-hot feature for a series that covers 1\% of its training data. Per rarity, XGBoost is much better on the most valuable new cards (Special Illustration Rare: 0.278 vs.\ 0.455) but much worse on plain Rares (0.438 vs.\ 0.115) and Illustration Rares (0.549 vs.\ 0.298). In other words, it orders the chase cards correctly but misplaces the overall price level of a new era.
+\textbf{Test results.} The final XGBoost beats the rarity$\times$era lookup in-distribution, 0.261 vs.\ 0.372 (paired difference $-0.111$ [$-0.135$, $-0.088$]), and on new sets, 0.162 vs.\ 0.207 ($-0.045$ [$-0.070$, $-0.007$]), reversing the midterm's OOD result. On the midterm-comparable primary subset, the lookup reproduces the midterm's 0.239 exactly; the final model scores 0.182 there, where the midterm XGBoost scored 0.312. Per set, the final model is better on four (by 0.008 to 0.087) and slightly worse on me05 (0.155 vs.\ 0.147). Leaving out any one set keeps the paired gap between $-0.024$ and $-0.053$: the direction is consistent, the size uncertain.
+
+Among learned models the test CIs overlap heavily: residual XGBoost, its image variant and the blend are within 0.004 of the final model on ID test, and the residual fusion MLP (0.166 [0.142, 0.184]) is tied with it on OOD test. I claim only that the final XGBoost leads the best MLP on dev (by 0.014 ID and 0.052 temporal) and on ID test (0.261 vs.\ 0.281--0.283), as is common on tabular data \citep{grinsztajn2022tree}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/ood_tier_rmse.pdf}
+\vspace{-0.15in}
+\caption{OOD test log$_{10}$-RMSE by rarity tier (tiers with $n\ge20$; $n$ in parentheses). The test has five sets and no per-tier CIs, so differences between learned models are descriptive. Most of the final model's gain over the lookup comes from Special Illustration Rares (0.240 vs.\ 0.455, $n=45$) and Ultra/Illustration Rares (0.273 vs.\ 0.344, $n=171$). The hardest tier differs by method.}
+\label{fig:experiments-tier}
+\end{figure}
+
+\textbf{Where the gain comes from.} On the OOD test (Figure~\ref{fig:experiments-tier}), the improvement over the lookup is concentrated in the high tiers; on commons the two are close (0.122 vs.\ 0.133). Ultra/Illustration Rare is the final model's weakest tier (0.273), where it overpredicts by $+0.087$; Special Illustration Rares are harder for the lookup, fine-tuned CLIP and the fusion MLP. TreeSHAP on the dev-trained models (Figure~\ref{fig:experiments-shap}) gives the largest shares to era/set age (36\% ID / 37\% temporal) and printing (22\% / 20\%). Popularity's share falls from 11\% to 7\% on new sets.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/shap_groups.pdf}
+\vspace{-0.15in}
+\caption{Mean $|$SHAP$|$ per printing by feature group for the final XGBoost, with shares labelled (ID dev, 2{,}000-row sample / all of temporal dev). The two bars come from two different models, one per dev split, so the comparison is descriptive. The 4.2-point drop in popularity's share on new sets is spread across several groups rather than taken up by any single one.}
+\label{fig:experiments-shap}
+\end{figure}
+
+\textbf{Fine-tuned CLIP and the blend.} Fine-tuned CLIP beats the lookup on both tests (0.319 vs.\ 0.372 ID; 0.177 vs.\ 0.207 OOD; no paired CIs) and trails XGBoost; without an image-free control I cannot attribute its gain to the art. The blend ($w=0.8$ ID, $1.0$ temporal) has mean dev RMSE 0.2392 against 0.2407 for XGBoost, a tie under the selection rule, so the simpler XGBoost is final. The 0.0015 gap is also below run-to-run noise: the thread count alone moves XGBoost by about 0.006. The blend's slightly lower ID test score (0.258) was seen only afterwards, lies inside the final model's CI, and did not change the choice.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/card_grid.pdf}
+\vspace{-0.1in}
+\caption{ID-dev printings from the final model. Top: the six most accurate printings priced at \$20 or more. Bottom: the six largest errors among printings with an image, one printing per card; all six are underpredictions. These extremes are not typical errors. At least one, Ultra Ball, is partly a price-data spike (Section~\ref{sec:discussion-errors}), and other thinly traded cards in this row may be affected in the same way.}
+\label{fig:discussion-cardgrid}
+\end{figure*}
 
 \section{Discussion}
+\label{sec:discussion}
 
-\textbf{Error analysis.} On the dev set, 454 of 1{,}788 XGBoost predictions (25\%) are off by more than $2\times$. I drew a random sample of 50 of these cards and inspected each one's metadata and, for the largest misses, its card image. Three patterns account for 35 of the 50, and a fourth shows up across the whole dev set.
+\subsection{Second error analysis of the final model}
+\label{sec:discussion-errors}
 
-\emph{1. Full and alternate art behind a generic rarity (6/50, the largest errors).} All six are ``Ultra Rare'' cards underpredicted by $4\times$ to $14\times$, for example Latias \& Latios GX from Team Up (\$4{,}620, predicted \$445), Zeraora V from Chilling Reign (\$93.91, predicted \$6.88), and Unown V from Silver Tempest (\$29.07, predicted \$3.45). The images show that Zeraora and Unown are \emph{alternate-art} and the others full-art printings; what sets them apart from ordinary Ultra Rares is visible mainly in the artwork.
+I repeated the midterm's manual error analysis on the final model, on dev only. On ID dev, 598 of 3{,}033 printings (19.7\%) are off by more than $2\times$ (midterm-feature XGBoost: 23.8\%), balanced between over- and underpredictions (305/293). On temporal dev the rate is 11.8\% (266 of 2{,}256), and 71\% of those are overpredictions, mostly of cards under \$5. I checked a random sample of 50 ID-dev and 12 temporal-dev misses against their metadata and card images (Table~\ref{tab:discussion-errors}).
 
-\emph{2. Cheap cards near the bulk floor (21/50).} The most common error is overpredicting a card worth under \$5 by $2\times$ to $5\times$. Sixteen of these come from sets released before 2016, for example Base Set 2 Beedrill (\$3.09, predicted \$13.31), FireRed \& LeafGreen Arcanine (\$2.10, predicted \$10.03), and many 2003--2013 commons predicted near \$1 that sell for \$0.30. The model learned ``old means valuable'' from vintage chase cards and applies it to species no one is chasing. The dollar errors are small, but they suggest that popularity, not age alone, drives the vintage premium.
+\begin{table}[t]
+\caption{Manual error categories for the final model, in a random sample of dev printings off by more than $2\times$ (\texttt{error\_sample.csv}). Over/under is for the ID sample.}
+\label{tab:discussion-errors}
+\centering
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Category & ID $n$ & over/under & Temporal $n$ \\
+\midrule
+B. Vintage scarcity misread & 18 & 15/3 & 0 \\
+A. Art premium inside a high tier & 9 & 2/7 & 9 \\
+C. Modern card near bulk floor & 8 & 8/0 & 1 \\
+D. Competitive (playability) demand & 7 & 0/7 & 1 \\
+E. Promo / special product & 6 & 5/1 & 0 \\
+F. Unexplained & 2 & 0/2 & 1 \\
+\midrule
+Total & 50 & 30/20 & 12 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\emph{3. Promos and special products (8/50).} Six Sun \& Moon Black Star Promos, a McDonald's card, and a trainer-kit card. Promo prices depend on how a card was distributed (a mass-market box vs.\ a limited event), which nothing on the card records.
+\textbf{Art premium inside a high tier (A)} still causes the largest dollar errors and dominates temporal dev: alternate-art Gardevoir \& Sylveon GX is predicted at \$146 against \$713, about $4\times$ the plain full art under the same Ultra Rare label, and Zekrom ex, with a rarity label unseen in training (Black White Rare), at \$15.96 against \$588.
+\textbf{Vintage scarcity (B)} errors are mostly overpredictions, because the model still prices old cards by set age (Legend Maker Gengar reverse holo: \$636 predicted, \$250 true).
+\textbf{Bulk-floor (C)} errors are large in log space but cost cents (White Flare Woobat: \$0.13 vs.\ \$0.05).
+\textbf{Playability (D)} is new: Blacephalon (Unbroken Bonds), from a 2019 meta deck, sells for \$5.45 but is predicted at \$0.64, since legality and attack stats do not show which cards are played.
+\textbf{Promos (E)} are mostly overpredicted, because mass distribution is not printed on the card (POP Series~3 Vaporeon: \$143 vs.\ \$37.46).
 
-\emph{4. Shrinkage toward the middle.} Across all of dev, XGBoost overpredicts cards worth \$0.32--\$1 by $+0.12$ on average and underpredicts cards worth more than \$100 by $-0.31$ (about $2\times$). Chase-species cards are underpredicted on average ($-0.08$) and have higher error (RMSE 0.387 vs.\ 0.300), so a single binary flag is too coarse a measure of popularity.
+\textbf{Compared with the midterm.} The midterm's error patterns shrank but did not disappear. Overpredictions of cards under \$5, the midterm's most common error (21/50), still make up 18 of 50 sampled errors, now mostly in B and C. Art inside a generic tier went from 6 to 9 of 50 and is still the costliest; promos went from 8 to 6. Across ID dev, the bias on cards over \$100 went from $-0.31$ to $-0.22$ ($-0.49$ on temporal dev). The chase-species bias fell from $-0.16$ for the midterm-feature model on the same rows to $+0.00$ (L3), but 35\% of chase-species printings are still off by more than $2\times$, against 19\% for other species.
 
-\textbf{Planned improvements.} Based on these patterns, I plan four changes for the final report:
-\begin{enumerate}
-    \item \textbf{Image features} (patterns 1 and 4). Add frozen CLIP ViT-B/32 embeddings of each card image, reduced with PCA, to the XGBoost features, and compare against a small MLP. Full and alternate art are visually distinctive, and \citet{mei2025art} found images help most where price history is absent.
-    \item \textbf{A continuous popularity score} (patterns 2 and 4). Replace the hand-picked chase list with a per-species score from a public fan popularity poll or search-interest data, so the model can tell a Beedrill from an Umbreon at the same rarity and age.
-    \item \textbf{A target that transfers to new eras} (OOD results). Use the rarity$\times$era median as a base margin so XGBoost learns only the residual: the baseline places a new era's price level, and the trees rank within it. I will also clip card age to the training range.
-    \item \textbf{Cleaner labels and product features} (pattern 3). Merge equivalent rarity labels (``Holo Rare''/``Rare Holo'') and add an indicator for promo and special-product sets.
-\end{enumerate}
+\textbf{Market verification.} On 2026-12-06 I checked ten sampled errors, spanning categories A--E, against TCGplayer and PriceCharting sales history from around the snapshot date. In 2 of the 10, the label itself is partly to blame. Ultra Ball (Plasma Freeze, gold secret rare) has a \$1{,}199.51 market price from a thin-volume spike; near-mint sales ran about \$650--775, and the model (\$58) is still $11$--$13\times$ too low against that, so its error is real but smaller. Expedition Rattata reverse holo is labeled \$74.99 from a single sale, while consensus is about \$31--36; the model's \$33.22 matches the consensus. TCGplayer and eBay also disagree by about $2\times$ on thinly traded vintage cards (Gengar: TCGplayer \$225--299, eBay \$475+, model \$636). The check also exposed a feature gap: Triumphant's ``FOUR'' Alph Lithograph (\$140 true, \$16 predicted) is a secret rare, but \texttt{is\_secret} cannot read a number written as a word; Undaunted's ``THREE'' is among the worst errors in Figure~\ref{fig:discussion-cardgrid}.
+
+\subsection{Expectations vs.\ surprises}
+\label{sec:discussion-surprises}
+
+\textbf{Overall, the model is good enough for a first estimate, not for chase cards.} An ID-test log-RMSE of 0.261 is a typical error of about $1.8\times$; 82\% of ID-test and 93\% of new-set predictions are within $2\times$. At the midterm I expected the artwork to drive the improvement; instead the largest change came from removing features that fail on new sets. For a new set the model ranks cards well and prices the bulk roughly, but it still underprices the most valuable cards ($-0.49$ bias over \$100 on temporal dev), where pricing matters most. Individual examples surprised me too: on Expedition Rattata the model matched the market consensus better than the label did, and most large misses are cards whose value is not printed on them.
+
+\textbf{I expected card art to help; once structured rarity was present, it helped little.} Frozen CLIP features never improved XGBoost's dev error, and inside the direct MLPs CLIP lowered ID-dev error by 0.007 (per-seed means differ by only 0.002) and left temporal dev unchanged (0.265). The art premium in category~A is real, but the features I tried did not capture it.
+
+\textbf{I expected a residual target to help on new sets; the result was mixed.} On temporal dev it hurt XGBoost (0.315 vs.\ 0.213 direct) and the fusion MLP (0.310 vs.\ 0.265); on OOD test the MLP ordering flipped (0.166 vs.\ 0.214). A residual target is only as good as the lookup's level for the new era, which was much better on OOD test (0.207) than on temporal dev (0.339).
+
+\textbf{The cause of the midterm's OOD failure surprised me.} I had blamed tree extrapolation over card age; it was mainly the set and illustrator target encodings, which have no history for a newly released set (Section~\ref{sec:experiments}).
+
+\textbf{The OOD test was easier than temporal dev.} Its training data includes the 2024--25 sets that temporal dev holds out, so era-level estimates were likely more current. I therefore compare methods only within a split.
+
+\subsection{Limitations}
+\label{sec:discussion-limits}
+
+The target is a single venue's market price, which one sale can set, so label noise and the venue gap put a floor under error on vintage cards. The OOD test has only 5 sets. Paired CIs exist only against the lookup, so I do not rank learned models on test, and fine-tuned CLIP has no image-free control. Finally, the selection rule was fixed in advance and applied to dev results only, and the choice reproduces from \texttt{summary\_dev.csv}, but the file recording the rule was saved about 40\,s after the test run ended, so the file alone does not prove that it came first.
 
 \section{Conclusion}
+\label{sec:conclusion}
 
-I built a reproducible pipeline over 19{,}080 priced cards and evaluated two baselines, Ridge, and XGBoost on a name-grouped split and a held-out split of new sets. XGBoost is best in-distribution (log-RMSE 0.325, 76\% within $2\times$) because it captures interactions that Ridge cannot, but on new sets a rarity$\times$era lookup still sets the price level better. Error analysis points to full and alternate art, popularity, and promo distribution as the missing signals. For the final report, I will add CLIP image embeddings and a popularity score, train XGBoost on the residual from the era baseline, and test whether the artwork helps most where price history is missing.
+Two changes made the difference between the midterm and the final model: removing the set and illustrator target encodings, which do not exist for a new set, and adding printing and popularity features on a per-printing dataset. Gradient-boosted trees now beat the rarity$\times$era lookup on both tests, though the new-set result rests on five sets. Printing and set age carry most of the signal, popularity was the most useful new external signal, and the artwork gave no detectable benefit on dev. Most remaining large errors come from information not printed on the card, and some from the label itself.
+
+I learned three things. Target encodings keyed on a group become harmful when the groups shift, and only a dev split that mirrors deployment exposed this; ID dev called them neutral. On medium-sized tabular data, careful features did more than a new modality. And with a single-venue label, label noise sets an error floor, so checking labels against sales mattered as much as the model. Future work should combine targets from several venues weighted by sales volume, encode attack and ability text to capture competitive demand, and extend the task to graded cards.
+
+\section*{Code and Data}
+
+Code, processed data, all result files and the report source are at \url{https://github.com/cbieks/csci467-pokemon-pricing}; the full ordered command list is in \texttt{code/README.md}. The committed \texttt{code/data/printings.csv}, popularity scores and CLIP features are the frozen November 2, 2026 snapshot. Rebuilding them needs the uncommitted TCGdex cache, since refetching returns current prices; images come from \texttt{src/fetch\_images.py}. Each script runs from \texttt{code/} as \texttt{python src/<script>}: \texttt{build\_dataset\_v2.py} (dataset), \texttt{image\_features.py} (CLIP features), \texttt{finetune\_clip.py --split \ldots} (per-split GPU runs, sequence in the README), \texttt{train\_v2.py} (all dev tuning), \texttt{train\_v2.py --final-test} (the single test run; not to be rerun), \texttt{ablations.py}, \texttt{explain.py} (SHAP), \texttt{printing\_premiums.py} (Table~\ref{tab:data-premiums}) and \texttt{make\_figures.py}. \texttt{python -m pytest -q} runs the 159 tests.
 
 \bibliography{main}
 \bibliographystyle{icml2021}

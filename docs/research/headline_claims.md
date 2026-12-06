@@ -28,7 +28,7 @@ Three skeptic reviews were reconciled against the files. Every claim below repro
      - printing +0.111 [+0.108, +0.114] / +0.026 [+0.013, +0.039]
      - era +0.047 [+0.045, +0.050] / +0.012 [+0.002, +0.020]
      - popularity +0.021 [+0.018, +0.024] / +0.006 [+0.002, +0.010]
-   - **Popularity alone** added to the core rarity + era + printing set recovers 78% (ID) and 59% (temporal) of the gap between core and full.
+   - **Popularity alone** added to the core rarity + era + printing set recovers 78% (ID) and 60% (temporal; 0.602 from ablations/summary_time.csv) of the gap between core and full.
    - **SHAP shares, ID / temporal:** era 35.8% / 37.4%, printing 22.3% / 20.2%.
    - *Sources:* `ablations/summary_{id,time}.csv`, `shap/shap_groups.csv`.
    - *Caveats:*
