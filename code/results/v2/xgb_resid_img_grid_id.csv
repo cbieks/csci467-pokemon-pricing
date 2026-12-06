@@ -1,0 +1,4 @@
+pca_k,learning_rate,subsample,colsample_bytree,max_depth,min_child_weight,n_estimators,dev_rmse
+16,0.05,0.8,0.8,6,1,1730,0.2869849090300206
+32,0.05,0.8,0.8,6,1,845,0.28955122311222825
+64,0.05,0.8,0.8,6,1,1053,0.2887523892445925

@@ -1,0 +1,108 @@
+== dev split: id ==
+  tabular option all_tabular: matrix (25994, 184)
+  xgb_full {'max_depth': 4, 'min_child_weight': 1} n=964 dev=0.2831 (3s)
+  xgb_full {'max_depth': 4, 'min_child_weight': 5} n=705 dev=0.2875 (2s)
+  xgb_full {'max_depth': 6, 'min_child_weight': 1} n=578 dev=0.2777 (3s)
+  xgb_full {'max_depth': 6, 'min_child_weight': 5} n=738 dev=0.2798 (3s)
+  xgb_full {'max_depth': 8, 'min_child_weight': 1} n=416 dev=0.2752 (3s)
+  xgb_full {'max_depth': 8, 'min_child_weight': 5} n=337 dev=0.2751 (3s)
+  tabular option no_set_illustrator: matrix (25994, 182)
+  xgb_full {'max_depth': 4, 'min_child_weight': 1} n=1449 dev=0.2739 (5s)
+  xgb_full {'max_depth': 4, 'min_child_weight': 5} n=1449 dev=0.2757 (5s)
+  xgb_full {'max_depth': 6, 'min_child_weight': 1} n=810 dev=0.2696 (4s)
+  xgb_full {'max_depth': 6, 'min_child_weight': 5} n=745 dev=0.2710 (3s)
+  xgb_full {'max_depth': 8, 'min_child_weight': 1} n=320 dev=0.2684 (2s)
+  xgb_full {'max_depth': 8, 'min_child_weight': 5} n=442 dev=0.2698 (3s)
+  xgb_midterm {'max_depth': 4, 'min_child_weight': 1} n=1279 dev=0.3001 (3s)
+  xgb_midterm {'max_depth': 4, 'min_child_weight': 5} n=739 dev=0.3065 (2s)
+  xgb_midterm {'max_depth': 6, 'min_child_weight': 1} n=378 dev=0.2972 (1s)
+  xgb_midterm {'max_depth': 6, 'min_child_weight': 5} n=461 dev=0.2953 (2s)
+  xgb_midterm {'max_depth': 8, 'min_child_weight': 1} n=312 dev=0.2898 (2s)
+  xgb_midterm {'max_depth': 8, 'min_child_weight': 5} n=324 dev=0.2911 (1s)
+  xgb_resid {'max_depth': 4, 'min_child_weight': 1} n=1726 dev=0.2851 (5s)
+  xgb_resid {'max_depth': 4, 'min_child_weight': 5} n=1496 dev=0.2878 (5s)
+  xgb_resid {'max_depth': 6, 'min_child_weight': 1} n=922 dev=0.2844 (4s)
+  xgb_resid {'max_depth': 6, 'min_child_weight': 5} n=530 dev=0.2871 (2s)
+  xgb_resid {'max_depth': 8, 'min_child_weight': 1} n=430 dev=0.2877 (3s)
+  xgb_resid {'max_depth': 8, 'min_child_weight': 5} n=467 dev=0.2893 (3s)
+  xgb_resid_img pca=16 n=1730 dev=0.2870
+  xgb_resid_img pca=32 n=845 dev=0.2896
+  xgb_resid_img pca=64 n=1053 dev=0.2888
+  mlp {'hidden': 256, 'dropout': 0.1, 'weight_decay': 0.0001, 'lr': 0.001} ep=18 dev=0.2969 (6s)
+  mlp {'hidden': 256, 'dropout': 0.3, 'weight_decay': 0.0001, 'lr': 0.001} ep=17 dev=0.2962 (5s)
+  mlp {'hidden': 512, 'dropout': 0.1, 'weight_decay': 0.0001, 'lr': 0.001} ep=8 dev=0.2984 (5s)
+  mlp {'hidden': 512, 'dropout': 0.3, 'weight_decay': 0.0001, 'lr': 0.001} ep=9 dev=0.2949 (6s)
+  mlp {'hidden': 512, 'dropout': 0.3, 'weight_decay': 0.01, 'lr': 0.001} ep=18 dev=0.2938 (8s)
+  mlp {'hidden': 512, 'dropout': 0.3, 'weight_decay': 0.0001, 'lr': 0.0003} ep=17 dev=0.2970 (8s)
+  pair done in 155s
+== dev split: time ==
+  tabular option all_tabular: matrix (29056, 180)
+  xgb_full {'max_depth': 4, 'min_child_weight': 1} n=1151 dev=0.3383 (4s)
+  xgb_full {'max_depth': 4, 'min_child_weight': 5} n=421 dev=0.4487 (2s)
+  xgb_full {'max_depth': 6, 'min_child_weight': 1} n=826 dev=0.3809 (3s)
+  xgb_full {'max_depth': 6, 'min_child_weight': 5} n=1472 dev=0.3385 (6s)
+  xgb_full {'max_depth': 8, 'min_child_weight': 1} n=556 dev=0.4472 (4s)
+  xgb_full {'max_depth': 8, 'min_child_weight': 5} n=774 dev=0.4090 (4s)
+  tabular option no_set_illustrator: matrix (29056, 178)
+  xgb_full {'max_depth': 4, 'min_child_weight': 1} n=530 dev=0.2306 (2s)
+  xgb_full {'max_depth': 4, 'min_child_weight': 5} n=1524 dev=0.2152 (4s)
+  xgb_full {'max_depth': 6, 'min_child_weight': 1} n=549 dev=0.2172 (2s)
+  xgb_full {'max_depth': 6, 'min_child_weight': 5} n=872 dev=0.2131 (4s)
+  xgb_full {'max_depth': 8, 'min_child_weight': 1} n=235 dev=0.2206 (2s)
+  xgb_full {'max_depth': 8, 'min_child_weight': 5} n=262 dev=0.2181 (2s)
+  xgb_midterm {'max_depth': 4, 'min_child_weight': 1} n=1087 dev=0.3339 (3s)
+  xgb_midterm {'max_depth': 4, 'min_child_weight': 5} n=1459 dev=0.3230 (3s)
+  xgb_midterm {'max_depth': 6, 'min_child_weight': 1} n=971 dev=0.3512 (3s)
+  xgb_midterm {'max_depth': 6, 'min_child_weight': 5} n=1145 dev=0.3031 (3s)
+  xgb_midterm {'max_depth': 8, 'min_child_weight': 1} n=400 dev=0.3882 (2s)
+  xgb_midterm {'max_depth': 8, 'min_child_weight': 5} n=438 dev=0.3776 (2s)
+  xgb_resid {'max_depth': 4, 'min_child_weight': 1} n=349 dev=0.3215 (2s)
+  xgb_resid {'max_depth': 4, 'min_child_weight': 5} n=351 dev=0.3224 (1s)
+  xgb_resid {'max_depth': 6, 'min_child_weight': 1} n=380 dev=0.3171 (2s)
+  xgb_resid {'max_depth': 6, 'min_child_weight': 5} n=496 dev=0.3176 (2s)
+  xgb_resid {'max_depth': 8, 'min_child_weight': 1} n=122 dev=0.3174 (1s)
+  xgb_resid {'max_depth': 8, 'min_child_weight': 5} n=514 dev=0.3149 (3s)
+  xgb_resid_img pca=16 n=65 dev=0.3195
+  xgb_resid_img pca=32 n=91 dev=0.3214
+  xgb_resid_img pca=64 n=73 dev=0.3202
+  mlp {'hidden': 256, 'dropout': 0.1, 'weight_decay': 0.0001, 'lr': 0.001} ep=2 dev=0.3215 (3s)
+  mlp {'hidden': 256, 'dropout': 0.3, 'weight_decay': 0.0001, 'lr': 0.001} ep=9 dev=0.3109 (4s)
+  mlp {'hidden': 512, 'dropout': 0.1, 'weight_decay': 0.0001, 'lr': 0.001} ep=16 dev=0.3131 (9s)
+Windows fatal exception: access violation
+
+Thread 0x000020a8 (most recent call first):
+  File "C:\Users\camer\Projects\csci467-pokemon\code\.venv\Lib\site-packages\torch\nn\modules\linear.py", line 125 in forward
+  File "C:\Users\camer\Projects\csci467-pokemon\code\.venv\Lib\site-packages\torch\nn\modules\module.py", line 1750 in _call_impl
+  File "C:\Users\camer\Projects\csci467-pokemon\code\.venv\Lib\site-packages\torch\nn\modules\module.py", line 1739 in _wrapped_call_impl
+  File "C:\Users\camer\Projects\csci467-pokemon\code\.venv\Lib\site-packages\torch\nn\modules\container.py", line 250 in forward
+  File "C:\Users\camer\Projects\csci467-pokemon\code\.venv\Lib\site-packages\torch\nn\modules\module.py", line 1750 in _call_impl
+  File "C:\Users\camer\Projects\csci467-pokemon\code\.venv\Lib\site-packages\torch\nn\modules\module.py", line 1739 in _wrapped_call_impl
+  File "C:\Users\camer\Projects\csci467-pokemon\code\src\models_mlp.py", line 55 in forward
+  File "C:\Users\camer\Projects\csci467-pokemon\code\.venv\Lib\site-packages\torch\nn\modules\module.py", line 1750 in _call_impl
+  File "C:\Users\camer\Projects\csci467-pokemon\code\.venv\Lib\site-packages\torch\nn\modules\module.py", line 1739 in _wrapped_call_impl
+  File "C:\Users\camer\Projects\csci467-pokemon\code\src\models_mlp.py", line 89 in fit
+  File "C:\Users\camer\Projects\csci467-pokemon\code\src\models_mlp.py", line 137 in _fit_cached
+  File "C:\Users\camer\Projects\csci467-pokemon\code\src\models_mlp.py", line 168 in try_cfg
+  File "C:\Users\camer\Projects\csci467-pokemon\code\src\models_mlp.py", line 176 in run_job
+  File "C:\Users\camer\Projects\csci467-pokemon\code\src\models_mlp.py", line 200 in <module>
+  mlp child exited with 3221225477 (attempt 1/5); resuming
+  mlp {'hidden': 256, 'dropout': 0.1, 'weight_decay': 0.0001, 'lr': 0.001} ep=2 dev=0.3215 (3s)
+  mlp {'hidden': 256, 'dropout': 0.3, 'weight_decay': 0.0001, 'lr': 0.001} ep=9 dev=0.3109 (4s)
+  mlp {'hidden': 512, 'dropout': 0.1, 'weight_decay': 0.0001, 'lr': 0.001} ep=16 dev=0.3131 (9s)
+  mlp {'hidden': 512, 'dropout': 0.3, 'weight_decay': 0.0001, 'lr': 0.001} ep=18 dev=0.3099 (10s)
+  mlp {'hidden': 512, 'dropout': 0.3, 'weight_decay': 0.01, 'lr': 0.001} ep=14 dev=0.3108 (8s)
+  mlp {'hidden': 512, 'dropout': 0.3, 'weight_decay': 0.0001, 'lr': 0.0003} ep=18 dev=0.3086 (9s)
+  pair done in 144s
+                  method  id_rmse  id_prim_rmse  id_w2x  id_rho  time_rmse  time_prim_rmse  time_w2x  time_rho
+           Rarity median    0.828         0.728   0.383   0.466      0.555           0.622     0.397     0.667
+     Rarity x era median    0.416         0.436   0.675   0.914      0.339           0.376     0.779     0.793
+                   Ridge    0.354         0.371   0.648   0.931      0.353           0.384     0.641     0.861
+ XGBoost (midterm feats)    0.290         0.292   0.762   0.950      0.303           0.312     0.730     0.881
+  XGBoost (full tabular)    0.268         0.272   0.803   0.956      0.213           0.250     0.882     0.896
+        Residual XGBoost    0.284         0.294   0.791   0.952      0.315           0.329     0.777     0.834
+Residual XGBoost + image    0.287         0.293   0.785   0.951      0.320           0.341     0.779     0.825
+              Fusion MLP    0.290         0.298   0.778   0.951      0.310           0.328     0.786     0.836
+MLP id seeds rmse 0.2958 +- 0.0016
+MLP time seeds rmse 0.3120 +- 0.0041
+saved XGBoost (full tabular) -> C:\Users\camer\Projects\csci467-pokemon\code\results\v2\models\best.pkl
+total 300s

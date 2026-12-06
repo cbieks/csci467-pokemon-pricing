@@ -1,3 +1,8 @@
+# Pinned from the project venv (Python 3, Windows 11).
+# torch/torchvision: the venv has the CUDA 12.4 build (2.6.0+cu124 from
+# https://download.pytorch.org/whl/cu124), but every script defaults to CPU,
+# so the plain PyPI wheel (CPU-only on Windows) reproduces all results.
+# For the CUDA build: pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cu124
 matplotlib==3.11.2
 numpy==2.5.4
 pandas==3.1.0
@@ -5,3 +10,11 @@ requests==2.34.2
 scikit-learn==1.9.1
 scipy==1.18.1
 xgboost==3.4.1
+torch==2.6.0
+torchvision==0.21.0
+open_clip_torch==4.2.2
+timm==1.0.31
+huggingface_hub==2.6.0
+pillow==13.0.0
+shap==0.54.1
+pytest==9.2.0
