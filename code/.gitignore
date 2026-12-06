@@ -8,3 +8,7 @@ data/images/
 
 # MLP stage inputs/results reused by train_v2.py after a crash; regenerated on demand.
 results/v2/cache/
+results/v2/finetune/ckpt/
+# Per-cell ablation pickles keyed only by config name (not by code/data hash): a committed copy
+# would make a fresh-clone run replay old results instead of recomputing them.
+results/v2/ablations/cache/

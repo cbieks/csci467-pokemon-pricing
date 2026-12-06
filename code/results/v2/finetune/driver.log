@@ -1,0 +1,66 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[time_u2] train rows 28030, epochs 6, steps/epoch 438
+[time_u2] {'epoch': 1, 'train_mse': 0.13953831712779116, 'sec': 33.52583599090576, 'dev_rmse': 0.3325717261615626}
+[time_u2] {'epoch': 2, 'train_mse': 0.09417177020618904, 'sec': 32.54055666923523, 'dev_rmse': 0.33706328418081904}
+[time_u2] {'epoch': 3, 'train_mse': 0.0727890286101326, 'sec': 32.51440143585205, 'dev_rmse': 0.33830518416550076}
+[time_u2] done: best epoch 1, dev rmse 0.3326
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[time_u4] train rows 28030, epochs 6, steps/epoch 438
+[time_u4] {'epoch': 1, 'train_mse': 0.1365355993514736, 'sec': 42.53142738342285, 'dev_rmse': 0.3307475868190231}
+[time_u4] {'epoch': 2, 'train_mse': 0.08767438693541914, 'sec': 41.35039186477661, 'dev_rmse': 0.32903685641748925}
+[time_u4] {'epoch': 3, 'train_mse': 0.06516352366043689, 'sec': 41.24845099449158, 'dev_rmse': 0.3293592640329231}
+[time_u4] {'epoch': 4, 'train_mse': 0.051739194528221, 'sec': 40.681214570999146, 'dev_rmse': 0.3214490339610681}
+[time_u4] {'epoch': 5, 'train_mse': 0.041056834271849564, 'sec': 40.72975540161133, 'dev_rmse': 0.32060395521618396}
+[time_u4] {'epoch': 6, 'train_mse': 0.03629180437302617, 'sec': 40.70373225212097, 'dev_rmse': 0.3203893702935291}
+[time_u4] done: best epoch 6, dev rmse 0.3204
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[time_u6] train rows 28030, epochs 6, steps/epoch 438
+[time_u6] {'epoch': 1, 'train_mse': 0.13526634507085364, 'sec': 49.97338652610779, 'dev_rmse': 0.3200550732930649}
+[time_u6] {'epoch': 2, 'train_mse': 0.08558276558473502, 'sec': 49.16301608085632, 'dev_rmse': 0.32784759902706456}
+[time_u6] {'epoch': 3, 'train_mse': 0.0619752122616591, 'sec': 49.32028889656067, 'dev_rmse': 0.3190889087138207}
+[time_u6] {'epoch': 4, 'train_mse': 0.04739771005973968, 'sec': 49.24441623687744, 'dev_rmse': 0.32353543317750294}
+[time_u6] {'epoch': 5, 'train_mse': 0.03694309549380655, 'sec': 49.85348463058472, 'dev_rmse': 0.31909905331847055}
+[time_u6] done: best epoch 3, dev rmse 0.3191
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[id_u2] train rows 25177, epochs 6, steps/epoch 394
+[id_u2] {'epoch': 1, 'train_mse': 0.1326285822288639, 'sec': 30.10321593284607, 'dev_rmse': 0.3762092414577563}
+[id_u2] {'epoch': 2, 'train_mse': 0.09161919971861815, 'sec': 29.1827449798584, 'dev_rmse': 0.35417909468817993}
+[id_u2] {'epoch': 3, 'train_mse': 0.07050930107305498, 'sec': 29.376460075378418, 'dev_rmse': 0.3514014150630877}
+[id_u2] {'epoch': 4, 'train_mse': 0.05630193407254927, 'sec': 29.223165273666382, 'dev_rmse': 0.34447026286899496}
+[id_u2] {'epoch': 5, 'train_mse': 0.04606106402210627, 'sec': 29.05051016807556, 'dev_rmse': 0.3450449626030823}
+[id_u2] {'epoch': 6, 'train_mse': 0.04114745272711146, 'sec': 29.007986307144165, 'dev_rmse': 0.34507483217006274}
+[id_u2] done: best epoch 4, dev rmse 0.3445
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[id_u4] train rows 25177, epochs 6, steps/epoch 394
+[id_u4] {'epoch': 1, 'train_mse': 0.13002427670215894, 'sec': 37.30525827407837, 'dev_rmse': 0.37457587109103024}
+[id_u4] {'epoch': 2, 'train_mse': 0.08552393854269522, 'sec': 36.47550320625305, 'dev_rmse': 0.346732200002672}
+[id_u4] {'epoch': 3, 'train_mse': 0.0643360371734512, 'sec': 36.57188892364502, 'dev_rmse': 0.34452763235791983}
+[id_u4] {'epoch': 4, 'train_mse': 0.04995576332460351, 'sec': 36.76689672470093, 'dev_rmse': 0.33468498547418046}
+[id_u4] {'epoch': 5, 'train_mse': 0.039762140714993635, 'sec': 36.66512155532837, 'dev_rmse': 0.33545985112432786}
+[id_u4] {'epoch': 6, 'train_mse': 0.03453556752201113, 'sec': 35.948204040527344, 'dev_rmse': 0.33515992799917904}
+[id_u4] done: best epoch 4, dev rmse 0.3347
+[id_u6] train rows 25177, epochs 6, steps/epoch 394
+[id_u6] {'epoch': 1, 'train_mse': 0.1292630750307728, 'sec': 44.36477971076965, 'dev_rmse': 0.38766322119869995}
+[id_u6] {'epoch': 2, 'train_mse': 0.0831597910125546, 'sec': 43.60984826087952, 'dev_rmse': 0.34911540224556614}
+[id_u6] {'epoch': 3, 'train_mse': 0.06138187470529134, 'sec': 43.41061806678772, 'dev_rmse': 0.3431217322044612}
+[id_u6] {'epoch': 4, 'train_mse': 0.046841531774492434, 'sec': 43.387672424316406, 'dev_rmse': 0.3355599922231123}
+[id_u6] {'epoch': 5, 'train_mse': 0.03608761074465846, 'sec': 43.24862623214722, 'dev_rmse': 0.33426615631555945}
+[id_u6] {'epoch': 6, 'train_mse': 0.030855272055088263, 'sec': 43.41891860961914, 'dev_rmse': 0.33381162597504416}
+[id_u6] done: best epoch 6, dev rmse 0.3338
+id {'unfreeze': 6, 'best_epoch': 6, 'dev_rmse': 0.33381162597504416, 'grid': [{'unfreeze': 2, 'best_epoch': 4, 'epochs_run': 6, 'dev_rmse': 0.34447026286899496}, {'unfreeze': 4, 'best_epoch': 4, 'epochs_run': 6, 'dev_rmse': 0.33468498547418046}, {'unfreeze': 6, 'best_epoch': 6, 'epochs_run': 6, 'dev_rmse': 0.33381162597504416}]}
+time {'unfreeze': 6, 'best_epoch': 3, 'dev_rmse': 0.3190889087138207, 'grid': [{'unfreeze': 2, 'best_epoch': 1, 'epochs_run': 3, 'dev_rmse': 0.3325717261615626}, {'unfreeze': 4, 'best_epoch': 6, 'epochs_run': 6, 'dev_rmse': 0.3203893702935291}, {'unfreeze': 6, 'best_epoch': 3, 'epochs_run': 5, 'dev_rmse': 0.3190889087138207}]}
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[time_u6] resumed after epoch 5
+[time_u6] train rows 28030, epochs 6, steps/epoch 438
+[time_u6] done: best epoch 3, dev rmse 0.3191
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[id_u6] resumed after epoch 6
+[id_u6] train rows 25177, epochs 6, steps/epoch 394
+[id_u6] done: best epoch 6, dev rmse 0.3338
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[ood_u6] train rows 30286, epochs 3, steps/epoch 474
+[ood_u6] {'epoch': 1, 'train_mse': 0.1279653362961258, 'sec': 52.606024503707886}
+[ood_u6] {'epoch': 2, 'train_mse': 0.08266048667017166, 'sec': 52.09020113945007}
+[ood_u6] {'epoch': 3, 'train_mse': 0.061900509702128195, 'sec': 52.20928406715393}
+[ood_u6] done: best epoch 3
+DRIVER_END Sat Dec  5 21:25:29 PST 2026

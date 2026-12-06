@@ -1,0 +1,10 @@
+group,mean_abs_shap_id,mean_abs_shap_time,share_id,share_time
+era,0.4434,0.4880,0.3575,0.3737
+printing,0.2767,0.2636,0.2231,0.2018
+rarity_structure,0.1736,0.2130,0.1400,0.1631
+popularity,0.1395,0.0924,0.1125,0.0708
+playability,0.0696,0.0777,0.0561,0.0595
+species,0.0638,0.0706,0.0514,0.0541
+card_basic,0.0425,0.0701,0.0343,0.0536
+rarity_basic,0.0186,0.0267,0.0150,0.0204
+product,0.0127,0.0040,0.0102,0.0031

@@ -1,0 +1,179 @@
+column,feature,group,mean_abs_shap
+age_clipped,age_clipped,era,0.46953955
+rarity_tier,rarity_tier,rarity_structure,0.18709862
+printing_normal,printing,printing,0.12182577
+var_reverse,var_reverse,printing,0.10420024
+is_holo_printing,is_holo_printing,printing,0.09343796
+pop_score,pop_score,popularity,0.0753971
+regulation_mark_NONE,regulation_mark,playability,0.0644403
+number_ratio,number_ratio,card_basic,0.056487877
+is_reverse,is_reverse,printing,0.04922186
+te_species,te_species,species,0.04733073
+legal_expanded,legal_expanded,playability,0.03876864
+dex_id,dex_id,species,0.03736606
+var_normal,var_normal,printing,0.037154272
+var_holo,var_holo,printing,0.0245284
+pop_reddit2019,pop_reddit2019,popularity,0.023580538
+printing_holofoil,printing,printing,0.0201694
+legal_standard,legal_standard,playability,0.019887581
+rarity_canon_Ultra Rare,rarity_canon,rarity_basic,0.013175873
+has_ability,has_ability,playability,0.012807886
+log_reprint_asof,log_reprint_asof,card_basic,0.011662444
+n_attacks,n_attacks,playability,0.010397566
+type_Psychic,type,card_basic,0.00996581
+is_chase,is_chase,species,0.009433301
+dmg_per_energy,dmg_per_energy,playability,0.009316419
+is_special_illustration,is_special_illustration,rarity_structure,0.009274265
+is_full_art_rule,is_full_art_rule,rarity_structure,0.008772445
+hp,hp,card_basic,0.008611641
+serie_ecard,serie,era,0.008564174
+serie_bw,serie,era,0.0078157615
+rarity_canon_Illustration Rare,rarity_canon,rarity_basic,0.0077755325
+stage_Basic,stage,card_basic,0.0068725813
+is_promo,is_promo,rarity_structure,0.006834407
+type_Colorless,type,card_basic,0.006593468
+max_damage,max_damage,playability,0.0057183756
+n_resistances,n_resistances,playability,0.005548698
+category_Trainer,category,card_basic,0.005335032
+printing_unlimited,printing,printing,0.005003426
+type_Fairy,type,card_basic,0.0049883174
+is_secret_tax,is_secret_tax,rarity_structure,0.004843359
+type_Fighting,type,card_basic,0.0046867444
+rarity_canon_Rare,rarity_canon,rarity_basic,0.0046748878
+type_Water,type,card_basic,0.00431802
+regulation_mark_G,regulation_mark,playability,0.0039915387
+has_hp,has_hp,card_basic,0.0033807778
+rarity_canon_Special Illustration Rare,rarity_canon,rarity_basic,0.003162762
+retreat,retreat,playability,0.0028407907
+mechanic_family_none,mechanic_family,rarity_structure,0.0026122618
+rarity_canon_Common,rarity_canon,rarity_basic,0.0025859103
+retreat_isna,retreat,playability,0.002526846
+trainer_type_Supporter,trainer_type,card_basic,0.002475996
+type_Grass,type,card_basic,0.0024608134
+stage_Stage1,stage,card_basic,0.0022088857
+trainer_type_Tool,trainer_type,card_basic,0.0020937955
+mechanic_family_TAG_TEAM,mechanic_family,rarity_structure,0.0020036337
+rarity_canon_ACE SPEC Rare,rarity_canon,rarity_basic,0.0019998972
+is_first_edition,is_first_edition,printing,0.0018440627
+type_Metal,type,card_basic,0.0018177634
+serie_dp,serie,era,0.001784504
+trainer_type_none,trainer_type,card_basic,0.0017409269
+serie_sm,serie,era,0.001739387
+serie_sv,serie,era,0.0016311454
+rarity_canon_Uncommon,rarity_canon,rarity_basic,0.0015996337
+type_Dragon,type,card_basic,0.001589156
+serie_hgss,serie,era,0.0015812361
+is_promo_set,is_promo_set,product,0.0014112982
+printing_1st-edition,printing,printing,0.0013575656
+serie_tk,serie,era,0.0013532124
+serie_pop,serie,era,0.0013165284
+product_type_other_special,product_type,product,0.001263305
+product_type_main,product_type,product,0.0012148576
+type_none,type,card_basic,0.0012101234
+serie_xy,serie,era,0.0011355792
+pop_reddit2019_isna,pop_reddit2019,popularity,0.0010788046
+regulation_mark_D,regulation_mark,playability,0.0010018299
+category_Energy,category,card_basic,0.0009818526
+serie_swsh,serie,era,0.00097217615
+printing_reverse-holofoil,printing,printing,0.00092788355
+suffix_none,suffix,card_basic,0.0009069325
+regulation_mark_H,regulation_mark,playability,0.0009069263
+is_secret,is_secret,card_basic,0.00087770604
+energy_type_Normal,energy_type,card_basic,0.00084145635
+type_Lightning,type,card_basic,0.00083316537
+printing_1st-edition-holofoil,printing,printing,0.000806054
+n_weaknesses,n_weaknesses,playability,0.00080338673
+serie_gym,serie,era,0.0007831115
+var_first_edition,var_first_edition,printing,0.0007803472
+mechanic_family_ex_sv,mechanic_family,rarity_structure,0.00076472503
+is_foil,is_foil,rarity_structure,0.0007622233
+energy_type_none,energy_type,card_basic,0.00075480924
+has_damage_modifier,has_damage_modifier,playability,0.00073089014
+mechanic_family_GX,mechanic_family,rarity_structure,0.0007158458
+rarity_canon_Double Rare,rarity_canon,rarity_basic,0.00070915994
+regulation_mark_E,regulation_mark,playability,0.000705843
+serie_pl,serie,era,0.0006996804
+trainer_type_Item,trainer_type,card_basic,0.000688556
+rarity_canon_Shiny Rare,rarity_canon,rarity_basic,0.0006854331
+serie_lc,serie,era,0.00068442064
+suffix_V,suffix,card_basic,0.0006542656
+suffix_ex,suffix,card_basic,0.0006082095
+serie_ex,serie,era,0.0006080086
+stage_none,stage,card_basic,0.00057931367
+mechanic_family_ex_old,mechanic_family,rarity_structure,0.0005618182
+type_Darkness,type,card_basic,0.00054793287
+mechanic_family_VMAX,mechanic_family,rarity_structure,0.0005299714
+has_species,has_species,species,0.0004839428
+stage_Stage2,stage,card_basic,0.00046037228
+rarity_canon_None,rarity_canon,rarity_basic,0.00045910515
+type_Fire,type,card_basic,0.0004523593
+mechanic_family_V,mechanic_family,rarity_structure,0.00044311222
+serie_mc,serie,era,0.00043982538
+serie_base,serie,era,0.0004188614
+trainer_subtype_Supporter,trainer_subtype,playability,0.00038415423
+trainer_subtype_Tool,trainer_subtype,playability,0.00038219502
+serie_col,serie,era,0.00036213166
+is_shiny,is_shiny,rarity_structure,0.00036047594
+rarity_canon_Promo,rarity_canon,rarity_basic,0.00033572427
+product_type_trainer_kit,product_type,product,0.00033021983
+trainer_subtype_none,trainer_subtype,playability,0.00032917244
+mechanic_family_GoldStar,mechanic_family,rarity_structure,0.00032513597
+is_special_product,is_special_product,product,0.00031306306
+suffix_TAG TEAM-GX,suffix,card_basic,0.00029856552
+is_ace_spec,is_ace_spec,rarity_structure,0.00027065218
+stage_RESTORED,stage,card_basic,0.00027051652
+trainer_type_Stadium,trainer_type,card_basic,0.0002667264
+is_gold_hyper,is_gold_hyper,rarity_structure,0.00026358437
+mechanic_family_Mega,mechanic_family,rarity_structure,0.00024831994
+energy_type_Special,energy_type,card_basic,0.00022967688
+rarity_canon_Shiny Ultra Rare,rarity_canon,rarity_basic,0.00022583669
+trainer_subtype_Item,trainer_subtype,playability,0.00022495638
+serie_neo,serie,era,0.00020166257
+printing_unlimited-holofoil,printing,printing,0.00019748109
+rarity_canon_Holo Rare,rarity_canon,rarity_basic,0.00018899803
+regulation_mark_F,regulation_mark,playability,0.00016215334
+product_type_pop,product_type,product,0.00013728584
+stage_VMAX,stage,card_basic,0.0001291279
+product_type_promo,product_type,product,0.00011846047
+trainer_type_Rocket's Secret Machine,trainer_type,card_basic,0.00011518389
+rarity_canon_Secret Rare,rarity_canon,rarity_basic,0.00011042836
+suffix_GX,suffix,card_basic,0.00010896586
+stage_MEGA,stage,card_basic,0.00010752216
+mechanic_family_EX_bw_xy,mechanic_family,rarity_structure,0.00010248324
+mechanic_family_other,mechanic_family,rarity_structure,8.798438e-05
+trainer_type_Technical Machine,trainer_type,card_basic,8.764347e-05
+rarity_canon_Holo Rare V,rarity_canon,rarity_basic,8.510793e-05
+trainer_subtype_Stadium,trainer_subtype,playability,8.2734034e-05
+rarity_canon_Holo Rare LV.X,rarity_canon,rarity_basic,6.529609e-05
+mechanic_family_VSTAR,mechanic_family,rarity_structure,5.9886148e-05
+rarity_canon_Hyper Rare,rarity_canon,rarity_basic,5.5476416e-05
+number_ratio_isna,number_ratio,card_basic,3.4632554e-05
+suffix_EX,suffix,card_basic,3.2325966e-05
+rarity_canon_Holo Rare VMAX,rarity_canon,rarity_basic,2.5407238e-05
+rarity_canon_Amazing Rare,rarity_canon,rarity_basic,2.505788e-05
+product_type_mcdonalds,product_type,product,2.178042e-05
+rarity_canon_Holo Rare VSTAR,rarity_canon,rarity_basic,1.4192639e-05
+stage_Baby,stage,card_basic,1.1022768e-05
+trainer_subtype_other,trainer_subtype,playability,1.0490587e-05
+suffix_SP,suffix,card_basic,6.8193262e-06
+mechanic_family_BREAK,mechanic_family,rarity_structure,4.9275495e-06
+stage_BREAK,stage,card_basic,4.442124e-06
+rarity_canon_Radiant Rare,rarity_canon,rarity_basic,1.8800577e-06
+stage_V-UNION,stage,card_basic,1.5076603e-06
+var_wpromo,var_wpromo,printing,0.0
+pop_score_isna,pop_score,popularity,0.0
+dmg_per_energy_isna,dmg_per_energy,playability,0.0
+max_damage_isna,max_damage,playability,0.0
+pop_missing,pop_missing,popularity,0.0
+mechanic_family_Prime,mechanic_family,rarity_structure,0.0
+mechanic_family_LEGEND,mechanic_family,rarity_structure,0.0
+mechanic_family_Radiant,mechanic_family,rarity_structure,0.0
+rarity_canon_Legend,rarity_canon,rarity_basic,0.0
+mechanic_family_LV.X,mechanic_family,rarity_structure,0.0
+rarity_canon_Rare Prime,rarity_canon,rarity_basic,0.0
+rarity_canon_Classic Collection,rarity_canon,rarity_basic,0.0
+suffix_Prime,suffix,card_basic,0.0
+category_Pokemon,category,card_basic,0.0
+suffix_Legend,suffix,card_basic,0.0
+stage_LEVEL-UP,stage,card_basic,0.0
+stage_VSTAR,stage,card_basic,0.0

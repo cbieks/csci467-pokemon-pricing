@@ -1,0 +1,13 @@
+row,card_id,printing,name,set_name,log_price,XGBoost (full tabular),err
+best,sm3-153,holofoil,Necrozma GX,Burning Shadows,1.38435,1.38427,-8.000000000008001e-05
+best,base5-15,unlimited-holofoil,Here Comes Team Rocket!,Team Rocket,1.43537,1.43803,0.0026599999999998847
+best,ex8-10,reverse-holofoil,Ludicolo,Deoxys,1.80154,1.80494,0.0034000000000000696
+best,neo4-36,unlimited,Dark Haunter,Neo Destiny,1.30384,1.29745,-0.006390000000000118
+best,neo3-26,1st-edition,Sudowoodo,Neo Revelation,1.37014,1.36284,-0.007299999999999862
+best,ex8-2,holofoil,Beautifly,Deoxys,1.38039,1.38831,0.007919999999999927
+worst,pop4-1,normal,Chimecho δ,POP Series 4,2.95424,0.96504,-1.9891999999999999
+worst,sm9-170,holofoil,Latias & Latios GX,Team Up,3.66462,2.08477,-1.5798500000000004
+worst,sm12-193,normal,Guzma & Hala,Cosmic Eclipse,0.81558,-0.5153,-1.33088
+worst,bw9-122,holofoil,Ultra Ball,Plasma Freeze,3.079,1.76621,-1.3127900000000001
+worst,bw7-123,reverse-holofoil,Pidove,Boundaries Crossed,1.35698,0.05019,-1.3067900000000001
+worst,hgss3-THREE,holofoil,Alph Lithograph,Undaunted,2.1956,0.90713,-1.2884700000000002

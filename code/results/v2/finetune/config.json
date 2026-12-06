@@ -1,0 +1,118 @@
+{
+ "model": "ViT-B-32",
+ "pretrained": "laion2b_s34b_b79k",
+ "image_size": 224,
+ "preprocess": "squash full card to 224x224 (no centre crop)",
+ "baseline": "rarity_canon x serie x printing median, backoff, min_count 1, fit on split train",
+ "target": "log_price - baseline (OOF baseline on train rows)",
+ "runs": {
+  "id": {
+   "unfreeze": 6,
+   "best_epoch": 6,
+   "epochs_run": 6,
+   "n_train": 25177,
+   "train_sec": 261.44046330451965,
+   "args": {
+    "split": "id",
+    "select": false,
+    "finalize": false,
+    "device": "cuda",
+    "unfreeze": 6,
+    "epochs": 6,
+    "patience": 2,
+    "batch": 64,
+    "lr_backbone": 1e-05,
+    "lr_head": 0.001,
+    "tag": "",
+    "cache_only": false,
+    "max_steps": 0
+   },
+   "grid": [
+    {
+     "unfreeze": 2,
+     "best_epoch": 4,
+     "epochs_run": 6,
+     "dev_rmse": 0.34447026286899496
+    },
+    {
+     "unfreeze": 4,
+     "best_epoch": 4,
+     "epochs_run": 6,
+     "dev_rmse": 0.33468498547418046
+    },
+    {
+     "unfreeze": 6,
+     "best_epoch": 6,
+     "epochs_run": 6,
+     "dev_rmse": 0.33381162597504416
+    }
+   ]
+  },
+  "time": {
+   "unfreeze": 6,
+   "best_epoch": 3,
+   "epochs_run": 5,
+   "n_train": 28030,
+   "train_sec": 247.55459237098694,
+   "args": {
+    "split": "time",
+    "select": false,
+    "finalize": false,
+    "device": "cuda",
+    "unfreeze": 6,
+    "epochs": 6,
+    "patience": 2,
+    "batch": 64,
+    "lr_backbone": 1e-05,
+    "lr_head": 0.001,
+    "tag": "",
+    "cache_only": false,
+    "max_steps": 0
+   },
+   "grid": [
+    {
+     "unfreeze": 2,
+     "best_epoch": 1,
+     "epochs_run": 3,
+     "dev_rmse": 0.3325717261615626
+    },
+    {
+     "unfreeze": 4,
+     "best_epoch": 6,
+     "epochs_run": 6,
+     "dev_rmse": 0.3203893702935291
+    },
+    {
+     "unfreeze": 6,
+     "best_epoch": 3,
+     "epochs_run": 5,
+     "dev_rmse": 0.3190889087138207
+    }
+   ]
+  },
+  "ood": {
+   "unfreeze": 6,
+   "best_epoch": 3,
+   "epochs_run": 3,
+   "n_train": 30286,
+   "train_sec": 156.9055097103119,
+   "args": {
+    "split": "ood",
+    "select": false,
+    "finalize": false,
+    "device": "cuda",
+    "unfreeze": 6,
+    "epochs": 6,
+    "patience": 2,
+    "batch": 64,
+    "lr_backbone": 1e-05,
+    "lr_head": 0.001,
+    "tag": "",
+    "cache_only": false,
+    "max_steps": 0,
+    "unfreeze_chosen": 6
+   },
+   "grid": null
+  }
+ }
+}

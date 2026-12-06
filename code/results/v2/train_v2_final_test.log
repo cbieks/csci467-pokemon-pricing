@@ -1,0 +1,21 @@
+== final test: id ==
+  tabular option no_set_illustrator: matrix (25994, 182)
+  mlp child exited with 3221225477 (0/5 attempts without progress); resuming
+  pair done in 82s
+== final test: ood ==
+  tabular option no_set_illustrator: matrix (31312, 182)
+  pair done in 54s
+                       method  id_rmse  id_prim_rmse  id_w2x  id_rho  ood_rmse  ood_prim_rmse  ood_w2x  ood_rho  id_rmse_lo  id_rmse_hi  ood_rmse_lo  ood_rmse_hi
+                Rarity median    0.844         0.714   0.397   0.436     0.538          0.587    0.394    0.645       0.798       0.887        0.518        0.566
+          Rarity x era median    0.372         0.385   0.703   0.927     0.207          0.239    0.891    0.882       0.345       0.401        0.157        0.240
+                        Ridge    0.357         0.376   0.655   0.935     0.326          0.357    0.653    0.855       0.341       0.375        0.315        0.335
+      XGBoost (midterm feats)    0.294         0.304   0.774   0.952     0.267          0.265    0.767    0.888       0.269       0.324        0.250        0.289
+       XGBoost (full tabular)    0.261         0.270   0.818   0.961     0.162          0.182    0.928    0.913       0.246       0.277        0.149        0.173
+             Residual XGBoost    0.263         0.269   0.820   0.961     0.170          0.191    0.930    0.905       0.247       0.280        0.147        0.185
+     Residual XGBoost + image    0.262         0.269   0.819   0.959     0.174          0.197    0.921    0.896       0.247       0.279        0.149        0.191
+                   Fusion MLP    0.283         0.288   0.787   0.954     0.166          0.189    0.925    0.899       0.264       0.303        0.142        0.184
+          Fusion MLP (direct)    0.282         0.289   0.783   0.954     0.214          0.233    0.863    0.886       0.266       0.300        0.211        0.220
+         Tabular MLP (direct)    0.281         0.290   0.793   0.955     0.207          0.226    0.871    0.904       0.264       0.299        0.189        0.227
+   Fine-tuned CLIP (residual)    0.319         0.328   0.743   0.942     0.177          0.202    0.919    0.910       0.298       0.343        0.156        0.191
+Blend (XGB full + fine-tuned)    0.258         0.266   0.826   0.963     0.162          0.182    0.928    0.913       0.242       0.274        0.149        0.173
+total 137s

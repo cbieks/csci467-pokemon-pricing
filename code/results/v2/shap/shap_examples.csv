@@ -1,0 +1,6 @@
+card,set,rarity,printing,price_usd,pred_usd,base_usd,top_contributors_log10
+Perrin,Twilight Masquerade,Special Illustration Rare,holofoil,141.23,23.28,1.53,rarity_tier=8 (+0.85); age_clipped=2.44 (-0.25); is_special_illustration=1 (+0.15); number_ratio=1.32 (+0.14); printing=holofoil (+0.12)
+Milotic ex,Surging Sparks,Special Illustration Rare,holofoil,102.34,75.71,1.53,rarity_tier=8 (+0.99); age_clipped=1.98 (-0.33); pop_score=0.699 (+0.29); number_ratio=1.24 (+0.15); is_holo_printing=1 (+0.12)
+Dachsbun ex,Stellar Crown,Special Illustration Rare,holofoil,69.04,23.78,1.53,rarity_tier=8 (+0.87); age_clipped=2.14 (-0.31); is_special_illustration=1 (+0.16); printing=holofoil (+0.12); is_holo_printing=1 (+0.11)
+Gengar,Legendary Collection,Holo Rare,reverse-holofoil,2224.99,1232.68,1.53,age_clipped=24.4 (+1.25); printing=reverse-holofoil (+0.31); pop_score=0.746 (+0.28); te_species=0.871 (+0.25); pop_reddit2019=3.02 (+0.22)
+Gengar & Mimikyu GX,Team Up,Ultra Rare,holofoil,2186.88,294.58,1.53,rarity_tier=6 (+0.75); pop_score=0.746 (+0.28); te_species=0.871 (+0.23); mechanic_family=TAG_TEAM (+0.17); pop_reddit2019=3.02 (+0.17)

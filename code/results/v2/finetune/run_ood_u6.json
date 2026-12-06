@@ -1,0 +1,43 @@
+{
+ "run": "ood_u6",
+ "split": "ood",
+ "unfreeze": 6,
+ "best_epoch": 3,
+ "epochs_run": 3,
+ "history": [
+  {
+   "epoch": 1,
+   "train_mse": 0.1279653362961258,
+   "sec": 52.606024503707886
+  },
+  {
+   "epoch": 2,
+   "train_mse": 0.08266048667017166,
+   "sec": 52.09020113945007
+  },
+  {
+   "epoch": 3,
+   "train_mse": 0.061900509702128195,
+   "sec": 52.20928406715393
+  }
+ ],
+ "n_train": 30286,
+ "train_sec_total": 156.9055097103119,
+ "args": {
+  "split": "ood",
+  "select": false,
+  "finalize": false,
+  "device": "cuda",
+  "unfreeze": 6,
+  "epochs": 6,
+  "patience": 2,
+  "batch": 64,
+  "lr_backbone": 1e-05,
+  "lr_head": 0.001,
+  "tag": "",
+  "cache_only": false,
+  "max_steps": 0,
+  "unfreeze_chosen": 6
+ },
+ "wall_sec": 164.37190794944763
+}

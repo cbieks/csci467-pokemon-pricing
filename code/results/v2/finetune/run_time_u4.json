@@ -1,0 +1,95 @@
+{
+ "run": "time_u4",
+ "split": "time",
+ "unfreeze": 4,
+ "best_epoch": 6,
+ "epochs_run": 6,
+ "history": [
+  {
+   "epoch": 1,
+   "train_mse": 0.1365355993514736,
+   "sec": 42.53142738342285,
+   "dev_rmse": 0.3307475868190231
+  },
+  {
+   "epoch": 2,
+   "train_mse": 0.08767438693541914,
+   "sec": 41.35039186477661,
+   "dev_rmse": 0.32903685641748925
+  },
+  {
+   "epoch": 3,
+   "train_mse": 0.06516352366043689,
+   "sec": 41.24845099449158,
+   "dev_rmse": 0.3293592640329231
+  },
+  {
+   "epoch": 4,
+   "train_mse": 0.051739194528221,
+   "sec": 40.681214570999146,
+   "dev_rmse": 0.3214490339610681
+  },
+  {
+   "epoch": 5,
+   "train_mse": 0.041056834271849564,
+   "sec": 40.72975540161133,
+   "dev_rmse": 0.32060395521618396
+  },
+  {
+   "epoch": 6,
+   "train_mse": 0.03629180437302617,
+   "sec": 40.70373225212097,
+   "dev_rmse": 0.3203893702935291
+  }
+ ],
+ "n_train": 28030,
+ "train_sec_total": 247.24497246742249,
+ "args": {
+  "split": "time",
+  "select": false,
+  "finalize": false,
+  "device": "cuda",
+  "unfreeze": 4,
+  "epochs": 6,
+  "patience": 2,
+  "batch": 64,
+  "lr_backbone": 1e-05,
+  "lr_head": 0.001,
+  "tag": "",
+  "cache_only": false,
+  "max_steps": 0
+ },
+ "dev": {
+  "all": {
+   "rmse_log": 0.3203893702935291,
+   "spearman": 0.8293845427851141,
+   "within_2x": 0.773936170212766,
+   "mean_signed_err": 0.0784498027838454,
+   "n": 2256
+  },
+  "primary": {
+   "rmse_log": 0.3425562248401449,
+   "spearman": 0.8328255390976657,
+   "within_2x": 0.7453505007153076,
+   "mean_signed_err": 0.06681272954874279,
+   "n": 1398
+  }
+ },
+ "dev_baseline": {
+  "all": {
+   "rmse_log": 0.3388367123167169,
+   "spearman": 0.792690257459784,
+   "within_2x": 0.7788120567375887,
+   "mean_signed_err": 0.060062476645394644,
+   "n": 2256
+  },
+  "primary": {
+   "rmse_log": 0.37644677554889355,
+   "spearman": 0.8008936769354289,
+   "within_2x": 0.734620886981402,
+   "mean_signed_err": 0.05431561417479025,
+   "n": 1398
+  }
+ },
+ "wall_sec": 270.7249405384064
+}

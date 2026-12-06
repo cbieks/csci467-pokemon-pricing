@@ -1,0 +1,114 @@
+{
+ "id": {
+  "finetuned_clip": {
+   "all": {
+    "rmse_log": 0.33381162597504416,
+    "spearman": 0.9373625626716655,
+    "within_2x": 0.7194197164523574,
+    "mean_signed_err": 0.0011976421062841543,
+    "n": 3033
+   },
+   "primary": {
+    "rmse_log": 0.3490045024438318,
+    "spearman": 0.9400457981075503,
+    "within_2x": 0.7142058165548099,
+    "mean_signed_err": -0.004262471224246881,
+    "n": 1788
+   }
+  },
+  "rarity_x_era_baseline": {
+   "all": {
+    "rmse_log": 0.41649167630270945,
+    "spearman": 0.9138493108290183,
+    "within_2x": 0.6749093306956808,
+    "mean_signed_err": -0.03073476846498679,
+    "n": 3033
+   },
+   "primary": {
+    "rmse_log": 0.4360431759964367,
+    "spearman": 0.9181463616815102,
+    "within_2x": 0.6666666666666666,
+    "mean_signed_err": -0.03298826818885814,
+    "n": 1788
+   }
+  },
+  "unfreeze": 6,
+  "best_epoch": 6,
+  "grid": [
+   {
+    "unfreeze": 2,
+    "best_epoch": 4,
+    "epochs_run": 6,
+    "dev_rmse": 0.34447026286899496
+   },
+   {
+    "unfreeze": 4,
+    "best_epoch": 4,
+    "epochs_run": 6,
+    "dev_rmse": 0.33468498547418046
+   },
+   {
+    "unfreeze": 6,
+    "best_epoch": 6,
+    "epochs_run": 6,
+    "dev_rmse": 0.33381162597504416
+   }
+  ]
+ },
+ "time": {
+  "finetuned_clip": {
+   "all": {
+    "rmse_log": 0.3190889087138207,
+    "spearman": 0.8331607260033801,
+    "within_2x": 0.788563829787234,
+    "mean_signed_err": 0.07400438634053129,
+    "n": 2256
+   },
+   "primary": {
+    "rmse_log": 0.345521249973257,
+    "spearman": 0.8328477529909214,
+    "within_2x": 0.7560801144492132,
+    "mean_signed_err": 0.06665599896476328,
+    "n": 1398
+   }
+  },
+  "rarity_x_era_baseline": {
+   "all": {
+    "rmse_log": 0.3388367123167169,
+    "spearman": 0.792690257459784,
+    "within_2x": 0.7788120567375887,
+    "mean_signed_err": 0.060062476645394644,
+    "n": 2256
+   },
+   "primary": {
+    "rmse_log": 0.37644677554889355,
+    "spearman": 0.8008936769354289,
+    "within_2x": 0.734620886981402,
+    "mean_signed_err": 0.05431561417479025,
+    "n": 1398
+   }
+  },
+  "unfreeze": 6,
+  "best_epoch": 3,
+  "grid": [
+   {
+    "unfreeze": 2,
+    "best_epoch": 1,
+    "epochs_run": 3,
+    "dev_rmse": 0.3325717261615626
+   },
+   {
+    "unfreeze": 4,
+    "best_epoch": 6,
+    "epochs_run": 6,
+    "dev_rmse": 0.3203893702935291
+   },
+   {
+    "unfreeze": 6,
+    "best_epoch": 3,
+    "epochs_run": 5,
+    "dev_rmse": 0.3190889087138207
+   }
+  ]
+ }
+}

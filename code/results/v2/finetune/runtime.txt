@@ -1,0 +1,4 @@
+start 2026-12-05 20:53:04 PST
+end 2026-12-05 21:25:29 PST
+wall 32.4 min (image cache 1 min, 6 grid runs + 2 pred reruns + ood run)
+train sec of selected runs: id_u6 261, time_u6 248, ood_u6 157 (RTX 4050, fp16, batch 64)

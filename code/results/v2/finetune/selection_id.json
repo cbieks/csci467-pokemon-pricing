@@ -1,0 +1,25 @@
+{
+ "unfreeze": 6,
+ "best_epoch": 6,
+ "dev_rmse": 0.33381162597504416,
+ "grid": [
+  {
+   "unfreeze": 2,
+   "best_epoch": 4,
+   "epochs_run": 6,
+   "dev_rmse": 0.34447026286899496
+  },
+  {
+   "unfreeze": 4,
+   "best_epoch": 4,
+   "epochs_run": 6,
+   "dev_rmse": 0.33468498547418046
+  },
+  {
+   "unfreeze": 6,
+   "best_epoch": 6,
+   "epochs_run": 6,
+   "dev_rmse": 0.33381162597504416
+  }
+ ]
+}
