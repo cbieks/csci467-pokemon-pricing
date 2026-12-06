@@ -17,3 +17,25 @@ to the repo root.
 - [ ] #60 **Zekrom ex** (Black Bolt 2025, holofoil, Black White Rare): true $587.53 vs pred $15.96 (0.03x), time dev. Category A_art_in_high_tier. Note: temporal: Black White Rare, rarity label unseen in training; 37x under. Image: `code/data/images/sv10.5b-172.webp`
 
 For each row: is the category right? Is the price plausible (not a data error)? Is the note's explanation right?
+
+## Verification (2026-12-06)
+
+Each price was checked by an agent against TCGplayer, PriceCharting (eBay and TCGplayer sold history around 2026-11-02) and other mirrors. Any card not rated "plausible + supported" then got an independent skeptic pass. The user also checked #8 on TCGplayer: lowest listing was $499.99 while the market price was $1,199.51. Workflow run: wf_71247447-fd6.
+
+| # | Card | Price verdict | Explanation | Corrected note |
+|---|---|---|---|---|
+| 8 | Ultra Ball | **suspicious**: real TCGplayer figure but a thin-volume spike; NM sales ~$650–775 (1.5–1.8x lower) | partly | Gold secret-rare competitive staple; the model misses the gold-secret premium. It is still ~10x under after correcting the label. |
+| 19 | Gardevoir & Sylveon GX | plausible (sales $560–950) | partly | #205 is the *alternate* full art, priced ~4x the plain full art (#204) at the same Ultra Rare label. |
+| 42 | Alph Lithograph | plausible (NM $124–175) | partly | A secret-rare Trainer outside the 102-card set. Its non-numeric number ("FOUR") hides the secret status from `is_secret`. |
+| 16 | Gengar (LM, reverse holo) | plausible: matches TCGplayer's own reverse-holo NM sales ($225–299); eBay runs higher ($475+) | partly | Venue gap: TCGplayer and eBay disagree on thin vintage cards. The model's $636 sits nearer eBay. |
+| 3 | Rattata (Expedition, reverse holo) | **suspicious**: $74.99 is one TCGplayer sale on 2026-10-27; consensus ~$31–36 | partly | The model's $33.22 matches the consensus price. This error is label noise; the e-card reverse-holo premium is real (~3x). |
+| 6 | Woobat | plausible (bulk floor, $0.01–0.15) | supported | — |
+| 7 | Blacephalon | plausible ($4.50–6) | supported | Fireball Circus meta deck (2019) confirmed. |
+| 38 | Vaporeon (POP 3) | plausible (TCGplayer sales $32–45) | partly | POP holo promo, widely distributed. The model reads it as premium vintage. |
+| 58 | Oshawott IR | plausible | supported | — |
+| 60 | Zekrom ex BWR | plausible ($540–548 NM sales) | supported | Black White Rare is new in 2025 and unseen in training; it is the set's top chase card. |
+
+**Takeaways for the report:**
+1. In 2 of the 10 biggest errors, the label is partly to blame. TCGplayer "market price" on thinly traded cards can be set by a single sale. For Rattata, the "error" disappears against the consensus price.
+2. Venue disagreement (TCGplayer vs eBay) is itself large (~2x) on thin vintage cards. That puts a noise floor under any single-source target.
+3. One new feature gap: non-numeric secret numbering (Alph Lithograph "FOUR").
