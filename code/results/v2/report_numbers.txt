@@ -1,0 +1,40 @@
+OOD test by set: final, lookup, difference (Section 5, Test results)
+  me02: n=214 0.183 0.233 -0.050
+  me02.5: n=333 0.169 0.256 -0.086
+  me03: n=203 0.147 0.180 -0.033
+  me04: n=198 0.146 0.154 -0.007
+  me05: n=194 0.155 0.147 +0.008
+Difference with one set left out
+  without me02: -0.043
+  without me02.5: -0.024
+  without me03: -0.047
+  without me04: -0.051
+  without me05: -0.053
+id dev errors (Section 6.1)
+  off by >2x: 598 of 3033 (19.7%); midterm features 23.8%
+  over/under: 305/293 (51% over)
+  share of those overpredictions under $5: 76%
+  bias on printings over $100: -0.22
+  chase species: bias +0.00 (midterm features -0.15); off by >2x 35% vs 19% for other species
+time dev errors (Section 6.1)
+  off by >2x: 266 of 2256 (11.8%); midterm features 27.0%
+  over/under: 190/76 (71% over)
+  share of those overpredictions under $5: 86%
+  bias on printings over $100: -0.49
+  chase species: bias +0.11 (midterm features +0.12); off by >2x 37% vs 11% for other species
+id error sample redrawn with random_state=467 matches error_sample.csv: True
+time error sample redrawn with random_state=467 matches error_sample.csv: True
+Error categories (Table 4)
+direction                      over  under
+split category                            
+id    A_art_in_high_tier          2      7
+      B_vintage_scarcity         15      3
+      C_modern_low_value          8      0
+      D_playability               0      7
+      E_promo_special_product     5      1
+      F_unexplained               0      2
+time  A_art_in_high_tier          4      5
+      C_modern_low_value          0      1
+      D_playability               0      1
+      F_unexplained               0      1
+ID sample, overpredicted and under $5: 18 of 50

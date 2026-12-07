@@ -5,9 +5,9 @@ CSCI 467 (USC, Fall 2026) course project by Cameron Bieker. Predicts the TCGplay
 ## Data
 
 - Source: [TCGdex API](https://tcgdex.dev) (`https://api.tcgdex.net/v2/en`), snapshot of November 2, 2026.
-- `data/raw/` (not committed) holds the cached JSON responses. Running `fetch_data.py` today gives *current* prices, not the November 2 snapshot, so the committed processed files below are what reproduce the reports.
+- `data/raw_snapshot.tar.gz` is the original download: every cached JSON response from November 2, 2026. Unpack it with `tar xzf data/raw_snapshot.tar.gz` (from `code/`) to get `data/raw/`. Running `fetch_data.py` instead gives *current* prices.
 - Midterm: `data/cards.csv`, 19,080 priced cards (one row per card) with features, target (`log_price`) and splits (`split_id`, `split_ood`).
-- Final report (dataset v2) needs these committed files; none can be regenerated without `data/raw/` or the network:
+- Final report (dataset v2) needs these committed files; all are committed, so training needs no rebuild:
   - `data/printings.csv`: one row per (card, TCGplayer printing), 32,454 rows, with printing, rarity-taxonomy, playability, product and image features, `name_key` (spelling-insensitive name) and three splits (`split_id`, `split_ood`, `split_time`). Its primary-printing rows reproduce `cards.csv` exactly.
   - `data/external/popularity.csv` (+ `raw/` source copies): species popularity, rebuilt offline by `fetch_popularity.py`.
   - `data/features/clip_vitb32.npz`, `clip_zeroshot.csv`: frozen CLIP embeddings and zero-shot scores (needs `data/images/`, which is not committed; images downloaded 2026-12-05).
@@ -22,9 +22,10 @@ python -m venv .venv
 # Step 8 (fine-tuning) needs the CUDA torch build instead: add --extra-index-url https://download.pytorch.org/whl/cu124
 
 # --- Midterm ---
-# 1. Download sets and cards (~10 min, ~21k requests, resumable). Skip to keep the Nov 2 snapshot:
-#    today's prices differ. Steps 2 and 4 need data/raw/ (from this step or a copy of the original cache).
-.venv/Scripts/python src/fetch_data.py
+# 1. Unpack the Nov 2 snapshot -> data/raw/ (needed by steps 2, 4 and 6)
+tar xzf data/raw_snapshot.tar.gz
+#    It was originally downloaded with fetch_data.py (~10 min); running that now gives today's prices instead.
+# .venv/Scripts/python src/fetch_data.py
 # 2. Flatten raw JSON -> data/cards.csv with splits (~5 s)
 .venv/Scripts/python src/build_dataset.py
 # 3. Midterm baselines, Ridge, XGBoost, dev tuning, ID/OOD test -> results/metrics.json, results/figures/ (~1 min, all cores)
@@ -76,7 +77,10 @@ for u in 2 4 6; do .venv/Scripts/python src/finetune_clip.py --split id --unfree
 #     results/v2/printing_premiums.csv
 .venv/Scripts/python src/printing_premiums.py
 # Error analysis (docs/research/error_analysis.md): results/v2/error_sample.csv was drawn in pandas from
-# dev_predictions.csv (rows off by >2x, 50 ID + 12 temporal, random_state=467) and labelled by an AI assistant; no script.
+# dev_predictions.csv (rows off by >2x, 50 ID + 12 temporal, random_state=467) and labelled by an AI assistant.
+# 15. Remaining report numbers, from saved predictions: per-set and leave-one-set-out OOD results, dev error rates,
+#     chase-species and >$100 bias, Table 4 counts, error-sample draw check -> results/v2/report_numbers.txt (~5 s)
+.venv/Scripts/python src/report_numbers.py
 
 # Price calculator (results/v2/models/best.pkl, the final XGBoost trained on split_id train; rewritten by step 9;
 # --card-id reads data/raw/ if present, else printings.csv; ~5 s)
@@ -101,7 +105,7 @@ Full runs died intermittently with native access violations on the dev machine (
 
 Dev numbers are *selection* results: dev drives early stopping, every grid and the feature-set choice, so they are optimistic. Headline numbers come only from the single `--final-test` run, which refits with the frozen settings and never sees test labels during fitting. `within_2x` counts an error of exactly 2x as inside (the midterm `train.py` uses a strict `<`; its numbers are left as published).
 
-`train_v2.py` writes to `results/v2/`: `metrics_dev.json` (all/primary/per-printing/per-tier metrics per method and split, chosen settings, per-seed RMSE for each MLP method), `summary_dev.csv`, `dev_predictions.csv` (one row per dev printing, one column per method), `*_grid_{id,time}.csv` (dev sweeps), `models/best.pkl` (the pre-registered final model, for `predict.py`), `train_v2.log`. Feature groups live in `src/features.py` (`GROUPS`), the fusion MLP in `src/models_mlp.py`.
+`train_v2.py` writes to `results/v2/`: `metrics_dev.json` (all/primary/per-printing/per-tier metrics per method and split, chosen settings, per-seed RMSE for each MLP method), `summary_dev.csv`, `dev_predictions.csv` (one row per dev printing, one column per method), `*_grid_{id,time}.csv` (dev sweeps), `models/best.pkl` (the final model, for `predict.py`), `train_v2.log`. Feature groups live in `src/features.py` (`GROUPS`), the fusion MLP in `src/models_mlp.py`.
 
 `train.py` writes to `results/`:
 
