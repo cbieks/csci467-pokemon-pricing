@@ -30,7 +30,7 @@ card image (5 had no image). User spot-check list: `docs/research/error_analysis
 - **By printing:** small in ID (-0.01 to +0.02); holofoil has the highest RMSE (0.30). Temporal: all printings +0.03 to +0.05, holofoil RMSE 0.32 vs 0.13 for reverse holo.
 - **By tier:** ID tier 6 (Ultra / Illustration Rare) RMSE 0.37 vs 0.27 overall. Temporal tier 6 bias +0.08, 44% off >2x. Within it, SV "Ultra Rare" is +0.22 while Illustration Rare is +0.02 but with RMSE 0.37. Black White and Mega Hyper Rare (6 rows) average -1.2.
 - **By era (ID):** pre-2011 RMSE 0.29 (25% off >2x) vs 0.26 (18%) for 2011+. Pre-2011 normal printings are biased +0.05.
-- **Chase species:** ID bias +0.00 (midterm features -0.16), but 35% are off by >2x versus 19% for other species. Temporal bias +0.11.
+- **Chase species:** ID bias +0.00 (midterm features -0.15), but 35% are off by >2x versus 19% for other species. Temporal bias +0.11.
 
 ## Midterm categories: fixed or not
 1. **Full/alt art behind a generic rarity: remains.** It is still the largest dollar error, and the image features did not help (ablations). It now also runs the other way: uniform SIR/UR tiers overpredict cheap full-arts.
@@ -42,4 +42,4 @@ card image (5 had no image). User spot-check list: `docs/research/error_analysis
 - **Expected:** A and E remain, because the deciding information is not on the card or not in the tabular features.
 - **Surprise 1:** a new category, D, competitive demand, shows up even with the playability group. Legality is a weak stand-in for deck usage.
 - **Surprise 2:** temporal errors are mostly overpredictions of cheap new-set cards ($1-5 bias +0.22): heavily reprinted sets such as Prismatic Evolutions sell below what their tier implies.
-- **Surprise 3:** fixing the chase bias in ID (-0.16 to 0.00) did not reduce chase-species variance. Popularity sets the level, but whether a card is a chase depends on the specific card.
+- **Surprise 3:** fixing the chase bias in ID (-0.15 to 0.00) did not reduce chase-species variance. Popularity sets the level, but whether a card is a chase depends on the specific card.

@@ -253,6 +253,15 @@ def card_base(c: dict, s: dict, tp: dict) -> dict:
     }
 
 
+def image_card_ids() -> set[str]:
+    """Cards with a downloaded image. The images are not committed, so a fresh clone
+    uses the card ids of the committed CLIP embeddings, which cover the same cards."""
+    if IMAGES.is_dir():
+        return {p.stem for p in IMAGES.glob("*.webp")}
+    with np.load(ROOT / "data" / "features" / "clip_vitb32.npz") as z:
+        return set(z["card_id"].tolist())
+
+
 def add_derived(df: pd.DataFrame) -> pd.DataFrame:
     df["printing_id"] = df["card_id"] + "_" + df["printing"]
     df["log_price"] = np.log10(df["price"])
@@ -289,7 +298,8 @@ def add_derived(df: pd.DataFrame) -> pd.DataFrame:
     df["is_promo_set"] = (df["product_type"] == "promo").astype(int)
     df["is_special_product"] = df["product_type"].isin(
         ["mcdonalds", "trainer_kit", "pop", "other_special"]).astype(int)
-    df["has_image"] = [int((IMAGES / f"{cid}.webp").exists()) for cid in df["card_id"]]
+    with_image = image_card_ids()
+    df["has_image"] = df["card_id"].isin(with_image).astype(int)
     return df
 
 
