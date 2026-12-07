@@ -132,8 +132,8 @@ Each change targets one of three midterm limitations: (L1) XGBoost overpredicted
 \begin{table}[t]
 \centering
 \footnotesize
-\setlength{\tabcolsep}{4pt}
-\caption{Dev search spaces and values chosen on ID and temporal dev. $d$: tree depth; $m$: min.\ child weight; TE: set/illustrator encodings; $h$: width; $p$: dropout; $u$: unfrozen blocks. The other XGBoost variants search $d\times m$ or reuse it. MLP cells show only $h,p$; ``+\,2'' is two single changes to weight decay and learning rate.}
+\setlength{\tabcolsep}{3pt}
+\caption{Dev search spaces and values chosen on ID and temporal dev. $d$: tree depth; $m$: min.\ child weight; TE: set/illustrator target encodings, tried on and off (``off'': dropped, because dev error was lower without them); $h$: width; $p$: dropout; $u$: unfrozen blocks. The other XGBoost variants search $d\times m$ or reuse it. MLP cells show only $h,p$; ``+\,2'' is two single changes to weight decay (wd) and learning rate (lr).}
 \label{tab:methods-grid}
 \begin{tabular}{@{}llcc@{}}
 \toprule
@@ -234,14 +234,15 @@ On ID dev, 598 of 3{,}033 printings (19.7\%) are off by more than $2\times$ (mid
 \label{tab:discussion-errors}
 \centering
 \small
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lccc@{}}
 \toprule
-Category & ID $n$ & over/under & Temporal $n$ \\
+Category & ID $n$ & over/under & Temp.\ $n$ \\
 \midrule
 B. Vintage scarcity misread & 18 & 15/3 & 0 \\
-A. Art premium inside a high tier & 9 & 2/7 & 9 \\
+A. Art premium in a high tier & 9 & 2/7 & 9 \\
 C. Modern card near bulk floor & 8 & 8/0 & 1 \\
-D. Competitive (playability) demand & 7 & 0/7 & 1 \\
+D. Competitive demand & 7 & 0/7 & 1 \\
 E. Promo / special product & 6 & 5/1 & 0 \\
 F. Unexplained & 2 & 0/2 & 1 \\
 \midrule
@@ -253,7 +254,7 @@ Total & 50 & 30/20 & 12 \\
 \textbf{Art premium inside a high tier (A)} causes the largest dollar errors and dominates temporal dev. Alternate-art Gardevoir \& Sylveon GX sells for \$713, about $4\times$ the plain full art with the same Ultra Rare label, but is predicted at \$146. Zekrom ex, whose rarity label is unseen in training, is predicted at \$16 against \$588.
 \textbf{Vintage (B)} errors are mostly overpredictions, because the model prices old cards largely by set age.
 \textbf{Bulk-floor (C)} errors are large in log space but cost cents (Woobat: \$0.13 vs.\ \$0.05).
-\textbf{Playability (D)}: Blacephalon, from a 2019 competitive deck, sells for \$5.45 but is predicted at \$0.64, since attack stats do not show which cards are played.
+\textbf{Competitive demand (D)}: Blacephalon, from a 2019 competitive deck, sells for \$5.45 but is predicted at \$0.64, since attack stats do not show which cards are played.
 \textbf{Promos (E)} are mostly overpredicted, because mass distribution is not printed on the card (POP Series~3 Vaporeon: \$143 vs.\ \$37).
 
 \textbf{Compared with the midterm,} most error patterns shrank but none disappeared. Overpredictions of cards under \$5 went from 21 to 18 of 50 sampled errors, promos from 8 to 6, and art inside a generic tier from 6 to 9. The ID-dev bias on cards over \$100 went from $-0.31$ to $-0.22$. The chase-species bias fell from $-0.16$ for the midterm-feature model to $0.00$ (L3), but 35\% of those printings are still off by more than $2\times$, against 19\% for other species.
