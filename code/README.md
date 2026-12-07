@@ -14,7 +14,7 @@ CSCI 467 (USC, Fall 2026) course project by Cameron Bieker. Predicts the TCGplay
 
 ## Reproduce
 
-Run from this `code/` folder. Runtimes are wall-clock on the dev machine (22 logical cores, RTX 4050). A fresh-clone check on 2026-12-05 (steps 2-5, 9, 11-13, predict.py, tests; step 7 only re-scored, plus a 64-image embedding spot check; step 8 only smoke-tested) reproduced every saved CSV/JSON byte-for-byte, except `seconds`/`runtime_s` timing fields; PDFs match apart from their `CreationDate`.
+Run from this `code/` folder. Runtimes are wall-clock on the dev machine (22 logical cores, RTX 4050). A fresh-clone check on 2026-12-05 (steps 2-5, 9, 11-13, predict.py, tests; step 7 only re-scored, plus a 64-image embedding spot check; step 8 only smoke-tested) reproduced every saved CSV/JSON byte-for-byte, except `seconds`/`runtime_s` timing fields; PDFs match apart from their `CreationDate`. On 2026-12-06 a fresh clone also rebuilt both datasets from `raw_snapshot.tar.gz` without changes (steps 1, 2, 4) and passed the tests.
 
 ```bash
 python -m venv .venv
@@ -95,7 +95,7 @@ for u in 2 4 6; do .venv/Scripts/python src/finetune_clip.py --split id --unfree
 # PKMN_ALL_CORES=1 .venv/Scripts/python -m pytest -q -m slow
 ```
 
-Where each reported number comes from: midterm tables `results/metrics.json` (step 3); dev tables `results/v2/metrics_dev.json`, `summary_dev.csv` (step 9) and `finetune/metrics_dev.json` (step 8); test tables `results/v2/metrics_test.json`, `summary_test.csv` (step 10); ablation tables `results/v2/ablations/summary_{id,time}.csv` (step 11); SHAP tables `results/v2/shap/*.csv` (step 12).
+Where each reported number comes from: midterm tables `results/metrics.json` (step 3); dev tables `results/v2/metrics_dev.json`, `summary_dev.csv` (step 9) and `finetune/metrics_dev.json` (step 8); test tables `results/v2/metrics_test.json`, `summary_test.csv` (step 10); ablation tables `results/v2/ablations/summary_{id,time}.csv` (step 11); SHAP tables `results/v2/shap/*.csv` (step 12); printing premiums `results/v2/printing_premiums.csv` (step 14); per-set results and error rates `results/v2/report_numbers.txt` (step 15).
 
 Every script except `finetune_clip.py` defaults to CPU and hides CUDA before importing torch (`CUDA_VISIBLE_DEVICES=-1`: an empty value is a no-op on Windows); pass `--device cuda` only when the NVIDIA GPU is free (`--device xpu` needs an Intel build of PyTorch, which the venv does not have). `finetune_clip.py` defaults to `--device cuda` (CPU works but would take hours). XGBoost results depend on the thread count (row subsampling), so v2 numbers reproduce at `n_jobs=4` (train_v2, explain) or 8 (ablations), and the midterm's at `n_jobs=-1`.
 
