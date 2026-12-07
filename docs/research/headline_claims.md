@@ -37,7 +37,7 @@ Three skeptic reviews were reconciled against the files. Every claim below repro
      - Use the ablation-internal "full" model (0.274 / 0.217) as the reference for these deltas, not train_v2's 0.268 / 0.213.
 
 4. **Popularity removed the chase-species underpricing, but chase-species errors are still wide.**
-   - **Bias on the same ID-dev rows:** −0.16 for the midterm-feature model, +0.00 for the final model.
+   - **Bias on the same ID-dev rows:** −0.15 for the midterm-feature model, +0.00 for the final model.
    - **Spread:** 35% of chase-species printings are still off by more than 2x, vs 19% for other species.
    - **New sets:** temporal-dev bias is +0.11.
    - *Source:* `docs/research/error_analysis.md`.
