@@ -54,15 +54,3 @@ python -m venv .venv
 .venv/Scripts/python -m pytest -q                         # run the tests
 .venv/Scripts/python src/predict.py --card-id base1-4     # price a card
 ```
-
-## Syncing the report with Overleaf
-
-`report/` is a `git subtree` of the Overleaf project.
-
-```bash
-git remote add overleaf https://git@git.overleaf.com/6ac45295680c200d763eea34   # once per clone
-git subtree pull --prefix report overleaf main   # bring in edits made in Overleaf
-git subtree push --prefix report overleaf main   # send local edits to Overleaf
-```
-
-Overleaf authenticates with username `git` and an Overleaf Git token as the password.
